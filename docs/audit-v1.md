@@ -1,6 +1,6 @@
 # Audit de faisabilité V1
 
-**Décision recommandée — lancer un prototype local en simulation.** Conserver Syncthing et WireGuard. Différer le choix du moteur d’import et toute suppression sur une bibliothèque réelle. Le projet peut prouver la synchronisation hors ligne indépendamment de la disponibilité des sources.
+**Décision recommandée — lancer un prototype local en simulation.** Conserver Syncthing et WireGuard. La [décision de conception](architecture.md#décision-de-conception) retient un moteur maison. Les outils comparés ci-dessous servent de références fonctionnelles. Différer toute suppression sur une bibliothèque réelle. Le projet peut prouver la synchronisation hors ligne indépendamment de la disponibilité des sources.
 
 Cet audit confronte les [besoins](specifications.md) à [l’architecture proposée](architecture.md), aux documentations et au code des outils cités. Aucun essai sur appareil, serveur ou playlist réelle n’a été réalisé. Les valeurs de protection restent des propositions.
 
@@ -12,7 +12,7 @@ Les [règles applicables aux clients de l’API YouTube](https://developers.goog
 
 **Test de décision.** Examiner localement quelques titres représentatifs, dont un sans source associée. Distinguer les correspondances automatiques, manuelles et impossibles. Un fichier déposé à la main valide la distribution mais ne prouve pas l’automatisation de bout en bout.
 
-## Réutilisation des outils existants
+## Comparatif fonctionnel
 
 | Solution examinée | Apport | Limite pour cette V1 |
 |---|---|---|
@@ -35,8 +35,8 @@ Le seuil proposé laisse aussi passer 4 retraits sur 5 après deux cycles. Teste
 ## Architecture minimale recommandée
 
 - Garder Docker Compose et un seul déclencheur périodique. Sur Debian, un minuteur systemd peut exécuter une tâche ponctuelle toutes les 30 minutes. Éviter un second ordonnanceur et empêcher le chevauchement.
-- Commencer par une fonction Python qui compare deux relevés fictifs et renvoie un plan lisible. Pour ce test, aucun service de base de données ni accès réseau. En exploitation, persister les absences entre deux cycles et les opérations interrompues. Si un moteur couvre ces besoins, utiliser son état documenté. Sinon, SQLite via la bibliothèque standard suffit. Éviter deux inventaires concurrents.
-- Garder un seul responsable des suppressions. Ne jamais laisser un moteur effacer les fichiers partagés en amont des contrôles. Isoler l’état interne, les originaux et les fichiers temporaires du dossier Syncthing. Publier uniquement des M4A vérifiés.
+- Commencer par une fonction Python qui compare deux relevés fictifs et renvoie un plan lisible. Pour ce test, aucun service de base de données ni accès réseau. En exploitation, persister les absences entre deux cycles et les opérations interrompues. Utiliser un seul inventaire SQLite via la bibliothèque standard de Python.
+- Seul music-sync décide des retraits après validation du relevé et des protections. Isoler l’état interne, les originaux et les fichiers temporaires du dossier Syncthing. Publier uniquement des M4A vérifiés.
 - La comparaison ne doit pas interpréter une erreur d’accès comme un retrait. Conserver la référence précédente en cas de réponse douteuse. Deux lectures complètes ne prouvent pas l’intention si une vidéo disparaît définitivement sans identifiant. Prévoir une sauvegarde indépendante avant activation.
 
 ## Premier lot pour Codex CLI

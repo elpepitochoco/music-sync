@@ -33,7 +33,9 @@ def main():
 
     if not result.testsRun:
         return "Échec de la suite vide"
-    failed = {test for test, _ in result.errors + result.failures + result.skipped}
+    # Un sous-test porte les paramètres privés, seul son parent reçoit le verdict.
+    failed = {getattr(test, "test_case", test)
+              for test, _ in result.errors + result.failures + result.skipped}
     failed.update(result.unexpectedSuccesses)
     for test in result.cases:
         print(test.id(), "échec" if test in failed else "succès")

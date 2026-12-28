@@ -55,3 +55,9 @@ US2 réutilise la validation et US3 exige les deux parcours pour comparer la sui
 Exemples parallèles par parcours après les prérequis respectifs
 — US1 regroupe T003 et T004, US2 regroupe T007 à T009, US3 regroupe T012 et T013.
 Rejoindre chaque groupe avant la tâche suivante.
+
+## Phase 7: Convergence
+
+- [X] T015 Refuser dans `music_sync/state.py` les octets hors pages, sans altération, et couvrir le cas dans `tests/test_state.py` selon US2/AC2 et FR-005 (partial).
+- [X] T016 Corriger dans `tests/run.py` le verdict du test parent en cas de sous-test défaillant et couvrir le rapport dans `tests/test_report.py` selon SC-004 et T013 (partial).
+- [X] T017 Compléter dans `tests/test_cli.py` la preuve de confidentialité sur erreur injectée et de confinement des écritures selon T009, FR-003 et FR-007 (partial).

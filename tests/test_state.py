@@ -33,6 +33,13 @@ class StateTests(unittest.TestCase):
         self.path.mkdir()
         self.assertEqual(initialize(self.directory), "invalid_state")
 
+    def test_trailing_data(self):
+        initialize(self.directory)
+        original = self.path.read_bytes() + b"unexpected"
+        self.path.write_bytes(original)
+        self.assertEqual(initialize(self.directory), "invalid_state")
+        self.assertEqual(self.path.read_bytes(), original)
+
     def test_format(self):
         for sql in ("PRAGMA user_version=2", "PRAGMA application_id=42",
                     "CREATE TABLE foreign_data(value)", "PRAGMA journal_mode=WAL"):

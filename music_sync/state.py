@@ -18,6 +18,10 @@ def validate(path):
             return "invalid_state"
     with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=0)) as db:
         db.execute("BEGIN")
+        page_size = db.execute("PRAGMA page_size").fetchone()[0]
+        page_count = db.execute("PRAGMA page_count").fetchone()[0]
+        if info.st_size != page_size * page_count:
+            return "invalid_state"
         if (db.execute("PRAGMA application_id").fetchone() == (0x4D53594E,)
                 and db.execute("PRAGMA user_version").fetchone() == (1,)
                 and db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]

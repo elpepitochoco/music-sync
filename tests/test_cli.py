@@ -6,6 +6,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+
+from music_sync.__main__ import main
 
 
 class CommandTests(unittest.TestCase):
@@ -39,6 +42,21 @@ class CommandTests(unittest.TestCase):
         for args in [(), ("secret",), ("init", "secret")]:
             self.invoke(*args, status=2, message="unknown échec usage Commande attendue")
         self.invoke("check", status=2, message="check échec directory Dossier privé invalide")
+
+    def test_private_error(self):
+        state = self.directory / "state"
+        state.mkdir()
+        neighbor = self.directory / "neighbor"
+        neighbor.write_bytes(b"keep")
+        with (patch.dict(os.environ, {"MUSIC_SYNC_STATE_DIR": str(state)}, clear=True),
+              patch("os.link", side_effect=OSError("private-token")) as publish,
+              self.assertLogs() as logs):
+            self.assertEqual(main(["init"]), 3)
+        publish.assert_called_once()
+        self.assertEqual(logs.output, ["ERROR:root:init échec storage Stockage occupé ou inaccessible"])
+        self.assertFalse(list(state.iterdir()))
+        self.assertCountEqual(self.directory.iterdir(), [state, neighbor])
+        self.assertEqual(neighbor.read_bytes(), b"keep")
 
     def test_init(self):
         self.env["MUSIC_SYNC_INTERVAL_SECONDS"] = "0"

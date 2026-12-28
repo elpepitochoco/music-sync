@@ -1,0 +1,35 @@
+# Configuration locale et secrets
+.env
+.env.*
+!.env.example
+/secrets/
+/config/local/
+cookies*.txt
+client_secret*.json
+token*.json
+*.key
+*.pem
+
+# Bibliothèque, état du service et synchronisation
+/data/
+/music/
+/inbox/
+/logs/
+/syncthing/
+*.sqlite*
+*.db
+*.log
+*.m4a
+*.mp3
+*.flac
+*.opus
+*.wav
+*.webm
+*.part
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage

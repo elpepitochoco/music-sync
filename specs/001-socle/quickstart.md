@@ -1,6 +1,6 @@
-# Recette future du socle
+# Recette du socle
 
-Ce guide s’applique après réalisation des [tâches](tasks.md). Utiliser Python 3.11
+Utiliser Python 3.11
 avec SQLite, depuis une copie neuve du dépôt. Le nom `python` désigne cet
 interpréteur. Choisir un volume local privé acceptant les liens physiques, hors
 partage et bibliothèque. Aucun secret à configurer.

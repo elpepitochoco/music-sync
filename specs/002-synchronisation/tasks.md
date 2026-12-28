@@ -56,7 +56,7 @@ la reprise de la référence et des protections avec une seule transition valid�
 
 ## Phase 7 — Recette transversale
 
-- [ ] T021 Finaliser les commandes dans `README.md` et dérouler `specs/002-synchronisation/quickstart.md`. Comparer les deux passages de `tests/run.py` aux verdicts de `.github/workflows/ci.yml` sans publier de données privées (SC-001, SC-002, SC-003, SC-004, SC-005).
+- [X] T021 Finaliser les commandes dans `README.md` et dérouler `specs/002-synchronisation/quickstart.md`. Comparer les deux passages de `tests/run.py` aux verdicts de `.github/workflows/ci.yml` sans publier de données privées (SC-001, SC-002, SC-003, SC-004, SC-005).
 
 ## Dépendances et stratégie de livraison
 

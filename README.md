@@ -12,6 +12,7 @@ Un titre sans source audio associée reste en attente. L’accès à la playlist
 
 ## Documentation
 
+- [Audit de faisabilité V1 et premier lot de tests](docs/audit-v1.md)
 - [Cahier des charges fonctionnel et critères de recette](docs/specifications.md)
 - [Architecture, gestion des retraits et plan de tests](docs/architecture.md)
 

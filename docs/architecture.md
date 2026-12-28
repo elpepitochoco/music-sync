@@ -1,6 +1,6 @@
 # Architecture technique proposée · V1
 
-Ce document décrit la cible d’implémentation. Les seuils de suppression et le mode d’accès à la playlist sont des propositions.
+Ce document décrit la cible d’implémentation. Les [règles de retrait de 002](../specs/002-synchronisation/spec.md) sont validées pour la simulation. Le mode d’accès à la playlist reste à choisir.
 
 ## Décision de conception
 
@@ -55,8 +55,8 @@ SQLite conserve les cycles, les occurrences de playlist et les morceaux avec leu
 
 - Une occurrence encore présente annule tout retrait en attente. Un identifiant toujours visible, même pour une vidéo indisponible, compte comme présent.
 - Attendre deux lectures complètes consécutives sans l’identifiant, espacées d’au moins un intervalle. Une erreur interrompt cette série. À 30 minutes par cycle, un retrait ordinaire prend environ 30 à 60 minutes avant propagation.
-- Suspendre les suppressions si la playlist devient vide, si son identifiant change ou si au moins cinq retraits représentent au moins 20 % des titres suivis. Comparer à la dernière sélection acceptée avant l’anomalie, sans déplacer cette référence pendant le blocage.
-- Afficher localement la liste des retraits suspendus. Une validation explicite ne vaut que pour cette liste et cette playlist après nouvelle lecture complète concordante.
+- Suspendre les suppressions si la playlist devient vide, si son identifiant change, si au moins cinq retraits représentent au moins 20 % des titres distincts suivis ou si plus de 50 % disparaissent. Comparer à la dernière sélection acceptée avant l’anomalie, sans déplacer cette référence pendant le blocage.
+- Afficher localement la liste des retraits suspendus. Pour une sélection vidée ou une perte massive, exiger un accord local pour cette liste exacte et cette playlist, puis une nouvelle lecture complète concordante. L’accord ne dispense pas de confirmer les absences. Aucun accord ne permet de changer de playlist dans 002.
 - Limiter chaque suppression au chemin enregistré dans la bibliothèque gérée. Refuser liens symboliques et chemins sortants. Garder les originaux et autoriser un nouvel import après réajout.
 
 ## Réseau et confidentialité

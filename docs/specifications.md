@@ -21,11 +21,11 @@ Exemple de parcours : un titre est ajouté depuis le téléphone pendant que le
 | F09 | Isoler les changements locaux | Une suppression sur un PC ne touche ni le serveur ni le téléphone. Le client peut rétablir sa copie avec Syncthing. |
 | F10 | Préserver la bibliothèque en cas d’erreur | Playlist inaccessible, lecture partielle, résultat vide inattendu ou retrait massif suspendent les suppressions. Le motif est consultable. |
 
-## Règles à préciser lors de la recette
+## Règles et limites de la recette
 
 - La playlist est la référence pour la sélection. Son ordre n’a pas d’effet sur le stockage. Un retrait concerne uniquement les copies gérées, jamais les originaux fournis.
-- Une vidéo signalée indisponible avec son identifiant conserve son fichier. Si elle disparaît totalement de la réponse, le système ne peut pas toujours distinguer cette disparition d’un retrait volontaire. Les protections proposées sont décrites dans le [dossier technique](architecture.md#retraits).
-- Vider volontairement toute la playlist exige une validation locale explicite. Cette exception proposée protège contre une perte totale sur une réponse erronée.
+- Une vidéo signalée indisponible avec son identifiant conserve son fichier. Si elle disparaît totalement de la réponse, le système ne peut pas toujours distinguer cette disparition d’un retrait volontaire. Les protections retenues pour la simulation sont décrites dans le [dossier technique](architecture.md#retraits).
+- Vider volontairement toute la playlist exige une validation locale explicite. Cette exception protège contre une perte totale sur une réponse erronée.
 - L’objectif est de limiter l’action courante à l’ajout dans la playlist. La disponibilité d’une source audio autorisée pour chaque titre reste à valider. Le lien YouTube seul ne garantit pas cet import.
 
 ## Hors périmètre

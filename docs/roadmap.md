@@ -8,17 +8,20 @@ imposés. L’[audit](audit-v1.md) fournit les cas limites. La
 | Lot et apport | Relais vers le lot suivant et preuve attendue |
 | --- | --- |
 | [001-socle](../specs/001-socle/spec.md) · Python, configuration de l’intervalle (F01), journaux, SQLite, CI | Initialiser puis rouvrir hors ligne sans perte ni fuite. Fournir un état versionné sans figer les tables métier. |
-| 002-synchronisation · F02, F03, F06, F07, F10 | Comparer des relevés fictifs par identifiant, distinguer occurrences et titres, conserver la référence et reprendre après interruption. Simuler deux fois le même plan motivé sans écriture. Tester absences, réajout, homonymes, fichier étranger et blocages de l’audit. Aucune suppression réelle pendant le prototype. |
+| [002-synchronisation](../specs/002-synchronisation/spec.md) · F02, F03, F06, F07, F10 | Comparer des relevés fictifs par identifiant, distinguer occurrences et titres, conserver la référence et reprendre après interruption. Simuler deux fois le même plan motivé sans écriture. Tester absences, réajout, homonymes, fichier étranger et blocages de l’audit. Aucune suppression réelle pendant le prototype. |
 | 003-sources · F01, F02, F10 | Fournir à 002 un relevé complet ou un échec explicite. Compter avant dédoublonnage, couvrir 51 entrées, page manquante et accès expiré. Associer séparément des sources autorisées en lecture seule. Montrer attente motivée et reprise ciblée sans bloquer les autres titres. |
 | 004-audio · F02, F04, F05, F07 | Transformer les sources disponibles en M4A AAC vérifiés, préserver le flux compatible, normaliser les métadonnées et les noms Windows. Publier atomiquement, conserver la copie valide en cas d’erreur et éviter une seconde conversion. |
 | 005-distribution · F01, F04, F06, F08, F09 | Documenter déploiement Debian, sauvegarde et restauration, Docker Compose, déclencheur unique sans chevauchement et intervalle de 001. Distribuer uniquement les fichiers publiés via Syncthing et WireGuard. Tester envoi serveur, réception clients, reconnexion, restauration locale, mobilité et écoute hors ligne. |
 
+## Décisions validées pour 002
+
+Le 2026-12-28, le propriétaire a retenu deux absences complètes espacées, le blocage
+dès cinq pertes représentant au moins 20 % ou dès que plus de la moitié disparaît,
+et une validation locale ciblée suivie d’une relecture pour le vide ou les pertes
+massives. Aucun changement de playlist par dérogation. Voir les [règles de retrait](architecture.md#retraits).
+
 ## Décisions à faire valider
 
-- **002** — Valider la confirmation des absences, la liste soumise à dérogation locale,
-  le changement de playlist et le vidage volontaire. Deux lectures espacées et le seuil
-  de cinq retraits avec au moins 20 % de pertes sont proposés. Quatre pertes sur cinq
-  y échappent. Trancher la protection des petites sélections avant toute activation.
 - **003** — Le propriétaire choisit entre accès privé et lien non répertorié.
   Valider les canaux permis sur un échantillon et distinguer association manuelle,
   automatique ou impossible. Une disparition sans identifiant reste ambiguë.

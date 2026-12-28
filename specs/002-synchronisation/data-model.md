@@ -33,11 +33,11 @@ Aucun chemin fourni par l’utilisateur n’est ouvert. La vérification physiqu
 | `Tracking.reference` | Ensemble de clés distinctes encore suivies, vide au départ. |
 | `Tracking.counts` | Nombre strictement positif d’occurrences par clé du dernier relevé complet de la bonne playlist. Distinct de la référence figée. |
 | `Tracking.absences` | Par clé absente, instant de première absence recevable en secondes et indicateur booléen de confirmation. Aucun compteur pour une clé présente. |
-| `Tracking.block` | Aucun, ou motif `empty`, `mass`, `playlist_changed` avec ensemble exact des pertes et cycle d’origine. |
+| `Tracking.block` | Aucun, ou motif `empty`, `mass` ou `playlist_changed` avec clé du dernier cycle ayant établi le blocage. Ensemble exact des pertes pour `empty` et `mass` uniquement. Aucune perte calculée pour `playlist_changed`. |
 | `Tracking.proposed` | Ensemble des clés dont le retrait a déjà été proposé et qui ne sont pas revenues. |
 | `Approval.playlist_id` | Clé identique à la playlist suivie. |
 | `Approval.losses` | Ensemble non vide exactement égal aux pertes du blocage soumis. |
-| `Approval.cycle_id` | Clé du cycle de suspension présenté à l’exploitant. Un seul accord utilisable pour cette suspension. |
+| `Approval.cycle_id` | Clé du dernier cycle validé, obligatoirement celui qui présente le blocage courant pour vide ou masse. Un accord n’est recevable qu’au cycle suivant. |
 
 L’accord est un événement local facultatif entre deux relevés. Un accord sans
 suspension correspondante est refusé. Un blocage `playlist_changed` ne reçoit
@@ -45,12 +45,15 @@ jamais d’accord. Seul le retour à la playlist suivie permet de reprendre son 
 
 ## Transitions
 
-1. Vérifier l’identité du cycle avant toute transition. Un doublon exact ne fait
-   avancer ni série ni accord. Une collision de clé avec données différentes
-   ou une date en recul refuse l’enregistrement sans écraser le suivi.
+1. Avant le calcul, rechercher la clé de cycle dans la séquence déjà traitée,
+   y compris avant le dernier cycle. Comparer les entrées canoniques définies
+   ci-dessous avant de vérifier l’heure. Un doublon exact renvoie `already_seen`,
+   sans action ni transition. Une même clé avec des données différentes ou un
+   nouveau cycle antérieur au dernier donne `conflict` sans transition.
 2. Une erreur de lecture coupe les séries et annule l’accord. Garder la référence,
    les derniers comptes fiables et toute suspension antérieure. Un changement
-   de playlist bloque la comparaison et coupe également les séries.
+   de playlist bloque la comparaison sans calcul de pertes, coupe les séries et
+   annule l’accord. Le retour à la bonne playlist repart sans absence confirmée.
 3. Sur lecture fiable de la bonne playlist, compter avant de dédupliquer.
    Calculer les pertes par différence entre référence et présents. Annuler
    absence et proposition à chaque retour. Mémoriser la première absence, puis
@@ -62,9 +65,15 @@ jamais d’accord. Seul le retour à la playlist suivie permet de reprendre son 
 5. Conserver la référence pendant le blocage. Recalculer les pertes à chaque
    lecture fiable. Si elles changent, invalider l’accord et réévaluer les règles
    sur la référence figée. Une anomalie persistante ne devient jamais normale
-   par répétition. Lever la dérogation uniquement pour le lot exact, après accord
-   et relecture concordante avec absences confirmées. Consommer l’accord à la
-   première relecture, même trop proche. Dans ce cas un nouvel accord est nécessaire.
+   par répétition. Lever le blocage exceptionnel uniquement pour le lot exact,
+   après accord et relecture concordante avec toutes les absences confirmées.
+   Un accord invalide ne donne aucune dérogation. Traiter le relevé selon les
+   règles ordinaires, y compris si l’anomalie a disparu.
+   À chaque nouvelle lecture restant bloquée, rattacher la suspension à ce nouveau
+   cycle, même à pertes identiques. Une erreur conservant une suspension n’est
+   jamais un cycle autorisant un accord. Il faut d’abord présenter de nouveau les pertes
+   lors d’une lecture fiable. Pour la recette, une relecture avant confirmation
+   consomme l’accord sans lever le blocage, conformément au choix provisoire du plan.
 6. Hors blocage ou après levée valide, retenir les présents et les absents encore
    en confirmation. Sortir les pertes confirmées du suivi actif. Proposer une seule
    fois le retrait des seules copies gérées. Pour une copie protégée ou absente,
@@ -72,6 +81,13 @@ jamais d’accord. Seul le retour à la playlist suivie permet de reprendre son 
    ultérieur repart de l’inventaire courant.
 
 ## Persistance de recette
+
+Les entrées canoniques comprennent les données reçues pour ce cycle, même en cas
+de lecture partielle ou inaccessible (statut, champs fournis et ordre des occurrences),
+l’inventaire, l’intervalle et l’accord éventuel.
+Trier les ensembles et les clés de dictionnaires. Les entrées rejetées pour
+erreur de lecture restent des observations du suivi. Les conflits et doublons
+ne créent aucune ligne.
 
 Une transaction par enregistrement explicite. Une table de cycles, indexée par
 `Reading.cycle_id` unique, conserve dans l’ordre de validation les entrées fictives

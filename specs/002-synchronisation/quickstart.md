@@ -16,7 +16,7 @@ python -B -m music_sync.simulate
 Comparer les deux sorties sans les rediriger vers la bibliothèque. Elles doivent être
 identiques, code 0. Attendre deux décisions pour A, A, B, l’attente puis l’ajout
 du seul titre devenu disponible et le blocage de 4/5. Après accord fictif et relecture
-recevable, les copies gérées deviennent des propositions. Aucun fichier ne disparaît.
+concordante à 1800 secondes, attendre quatre propositions sur les cinq copies gérées. Aucun fichier ne disparaît.
 Avec un argument supplémentaire fictif, attendre le code 2 sans reprise de sa valeur.
 
 ## Suite automatisée
@@ -33,7 +33,7 @@ révision. Exiger zéro échec et zéro cas ignoré, y compris les contrôles de
 | --- | --- |
 | US1 | Même bilan, entrées inchangées, aucune écriture, aucun appel réseau ni valeur privée dans les diagnostics |
 | US2 | À 0, 60 et 1800 secondes, attente, attente puis proposition. Avec une erreur intermédiaire, nouvelle attente. Retour et réajout possibles |
-| US3 | Rejouer les huit frontières de SC-004, le vide, le changement de playlist, les accords périmés et les cibles protégées. Refuser un relevé partiel après 51 entrées |
+| US3 | Rejouer les huit frontières de SC-004, le vide, le changement de playlist, les accords périmés après erreur ou relecture trop proche et les cibles protégées. Pour une autre playlist, attendre un refus sans liste de pertes. Refuser un relevé partiel après 51 entrées |
 | US4 | Interrompre avant et après validation, rouvrir le dossier d’essai, rejouer le cycle puis lancer deux auteurs concurrents. Une seule transition durable, aucun changement de la base de 001 |
 
 Consulter le [contrat](contracts/simulation.md) pour les motifs et le [modèle](data-model.md)

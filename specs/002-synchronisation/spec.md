@@ -56,7 +56,8 @@ Il doit pouvoir comprendre la suspension avant toute validation exceptionnelle.
 3. Après accord local, seule une nouvelle lecture complète de la même playlist
    confirmant les mêmes pertes peut lever ce blocage. Une autre liste de pertes,
    une erreur ou une autre playlist invalide l’accord. Aucun accord ne permet
-   de basculer de playlist.
+   de basculer de playlist. Dans ce dernier cas, afficher le refus sans comparer
+   les sélections ni attribuer de pertes à la playlist suivie.
 4. Un original, un fichier étranger, un lien ou une destination hors bibliothèque
    ne figure jamais dans les propositions de suppression, même après accord.
 
@@ -104,10 +105,12 @@ La disparition totale d’un identifiant ne prouve pas l’intention du proprié
   Suspendre les retraits si la sélection devient vide, si la playlist change,
   si au moins cinq titres et au moins 20 % disparaissent ensemble, ou si plus
   de 50 % disparaissent. Garder la référence fixe pendant la suspension.
-- **FR-007** — Présenter localement les pertes suspendues, leur nombre et le motif.
+- **FR-007** — Pour un vide ou une perte massive, présenter localement les pertes
+  suspendues, leur nombre et le motif.
   Pour le vide et les pertes massives seulement, limiter l’accord à cette playlist
   et à cet ensemble exact, sans réutilisation. Exiger ensuite une nouvelle lecture
-  complète concordante et respecter FR-005. Bloquer tout changement de playlist.
+  complète concordante et respecter FR-005. Ne jamais accepter un ancien accord
+  après interruption de la série. Bloquer tout changement de playlist sans dérogation.
 - **FR-008** — Limiter les retraits proposés aux copies gérées présentes dont
   la destination enregistrée est sûre. Exclure tout chemin douteux, lien, original
   et fichier étranger. Ne créer, convertir, déplacer ni supprimer aucun fichier musical.
@@ -134,9 +137,12 @@ La disparition totale d’un identifiant ne prouve pas l’intention du proprié
   passage, un seul ajout au suivant. Après retrait et retour, aucune exclusion historique.
 - **SC-003** — Dans US2, zéro proposition avant 30 minutes et une seule à 30 minutes
   sans erreur. Après une erreur, zéro proposition à la première nouvelle absence.
+  Rejouer une lecture déjà comptée ne produit aucune action supplémentaire.
 - **SC-004** — Pour 4/25, 5/26 et 2/4, aucun blocage de masse. Pour 5/25, 5/10,
   4/5, 8/10 et 20/100, blocage dès la première lecture. Dans tous les cas de US3,
-  zéro retrait tant qu’une protection s’applique et zéro cible étrangère.
+  zéro retrait tant qu’une protection s’applique et zéro cible étrangère. Sur cinq
+  copies gérées sûres, après quatre pertes, accord ciblé puis relecture concordante
+  à un intervalle, exactement quatre propositions. Rejouer l’accord n’en ajoute aucune.
 - **SC-005** — Après chaque interruption ou course de US4, au plus un effet par
   cycle et aucune perte du dernier état validé. Zéro fichier musical modifié,
   zéro secret fictif dans les sorties, mêmes verdicts hors ligne et en contrôle continu.

@@ -27,7 +27,8 @@ ni télécharger ni modifier de musique.
   Sérialiser les auteurs par `BEGIN IMMEDIATE` sans attente. Aucune migration
   de `state.sqlite3` et aucune base de production supplémentaire.
 - Les choix de représentation sont révisables. Pour la recette, une relecture
-  trop proche après accord rend l’accord caduc par précaution. Cette convention
+  après accord qui ne confirme pas encore toutes les absences rend l’accord caduc
+  par précaution. Cette convention
   devra être confirmée avant mise en service réelle.
 
 ## Contrôle constitutionnel
@@ -59,7 +60,7 @@ Le périmètre de recette ne lève aucun préalable à une suppression réelle.
 | Chemin depuis la racine | Responsabilité |
 | --- | --- |
 | `music_sync/config.py` et `tests/test_config.py` | Réglage de durée partagé avec 001 |
-| `music_sync/sync.py` | Entrées, suivi, décisions, protections et transitions |
+| `music_sync/sync.py` | Entrées, calcul pur, suivi, protections et identification des cycles déjà traités |
 | `music_sync/simulate.py` | Démonstration locale et présentation des bilans |
 | `music_sync/tracking.py` | Enregistrement transactionnel et reprise de recette |
 | `tests/test_sync.py` et `tests/test_simulate.py` | Identité, sources, affichage, absence d’effets |

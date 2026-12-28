@@ -2,6 +2,24 @@
 
 Ce document décrit la cible d’implémentation. Les seuils de suppression et le mode d’accès à la playlist sont des propositions.
 
+## Décision de conception
+
+Le projet développe son propre moteur de synchronisation en Python à partir des [critères de recette](specifications.md). Il gère la comparaison des relevés, les décisions de retrait, la reprise après interruption et la publication des fichiers. SQLite conserve son état. Syncthing distribue les fichiers publiés.
+
+Le comparatif de l’[audit](audit-v1.md) sert uniquement à repérer des comportements utiles. Aucune dépendance à ytmsync, aucun fork et aucune reprise de son code, de ses tests ou de son schéma de données. Les tests de music-sync partent de scénarios fictifs propres au projet.
+
+### Comportements à vérifier en V1
+
+| Comportement | Vérification |
+|---|---|
+| Simulation explicable | Montrer pour chaque titre l’action prévue et sa raison. Deux simulations successives sur le même état donnent le même plan. Elles ne modifient ni les fichiers ni les compteurs d’absence persistants. |
+| Identité indépendante du nom | Corriger le titre d’un morceau sans le traiter comme un retrait suivi d’un ajout. Conserver un seul fichier géré pour son identifiant. |
+| Reprise ciblée | Si une source manque sur trois, publier les deux fichiers valides. Quand la troisième arrive, traiter uniquement le morceau en attente. |
+| Conservation de la qualité | Pour un flux AAC compatible, vérifier que les données audio restent identiques après mise à jour des métadonnées. |
+| Retrait explicable | Distinguer une première absence, un retrait confirmé et un blocage de sécurité. Afficher le motif et le nombre de titres concernés avant toute validation exceptionnelle. |
+
+Un diagnostic de configuration et la réorganisation de toute la bibliothèque après changement de convention de nommage restent des pistes pour une version ultérieure.
+
 ## Déploiement
 
 Deux services Docker Compose sur Debian, avec redémarrage automatique et volumes persistants.

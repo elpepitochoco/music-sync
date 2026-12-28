@@ -2,7 +2,37 @@
 
 Projet de synchronisation d’une bibliothèque musicale entre un serveur Debian, des PC Windows et un téléphone Android pour une écoute hors ligne.
 
-**État du projet — Cadrage V1.** Le dépôt contient les spécifications. L’application et le déploiement Docker Compose restent à développer.
+**État du projet — Socle 001.** Le module local nécessite Python 3.11 avec SQLite. La synchronisation musicale et le déploiement restent à développer.
+
+## Préparer le socle hors ligne
+
+Depuis la racine du dépôt, utiliser Python 3.11 avec sa bibliothèque standard.
+Définir `MUSIC_SYNC_STATE_DIR` sur le chemin absolu d’un dossier local privé
+existant, hors dépôt, sources et partage. Choisir un volume acceptant les liens
+physiques. `MUSIC_SYNC_INTERVAL_SECONDS` accepte des secondes entières positives
+et vaut 1800 par défaut. Aucun contrôle périodique ne démarre en 001.
+
+```text
+python -B -m music_sync check
+python -B -m music_sync init
+```
+
+`check` valide les réglages sans écriture. `init` crée ou reconnaît
+`state.sqlite3`. Le [contrat](specs/001-socle/contracts/cli.md) décrit les bilans
+sur la sortie d’erreur et les codes 0 (succès), 2 (réglages) et 3 (stockage).
+En cas de refus, conserver la base et ses fichiers annexes. Corriger la cause
+avant de relancer. Aucune réparation automatique.
+
+## Reproduire les tests
+
+Lancer `python -B tests/run.py` deux fois sans configurer de dossier. Les tests
+créent leurs propres données temporaires. La CI utilise Python 3.11.16 sur Debian
+et Windows. Le rapport indique aussi la version SQLite. Sur Windows, `uv` 0.12.5
+fournit cette version de Python en CI. Il reste facultatif en local.
+
+Suivre la [recette](specs/001-socle/quickstart.md) pour préparer un dossier vierge
+et provoquer un échec dans une copie isolée. Le nom du cas permet de retrouver
+le test sans publier de trace brute ni de valeur privée.
 
 ## Fonctionnement prévu
 

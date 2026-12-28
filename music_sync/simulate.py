@@ -32,11 +32,11 @@ def show(session, reading, inventory, approval=None):
     titles = len(session.tracking.counts)
     print(f"\n{reading.at} s · {reading.total} occurrence{'s' if reading.total > 1 else ''}, "
           f"{titles} titre{'s' if titles > 1 else ''}")
-    if report.reason in ("mass", "empty"):
-        reason = "Pertes massives" if report.reason == "mass" else "Sélection vide"
-        print(f"{reason} · {len(report.losses)} pertes · {', '.join(report.losses)}")
-    elif report.reason == "approved":
-        print("Accord confirmé")
+    reasons = {"mass": "Pertes massives", "empty": "Sélection vide", "approved": "Accord confirmé"}
+    if report.reason in reasons:
+        count = len(report.losses)
+        summary = f"{reasons[report.reason]} · {count} perte{'s' if count > 1 else ''}"
+        print(f"{summary} · {', '.join(report.losses)}" if count else summary)
     for key, action in report.decisions.items():
         label = LABELS[action]
         if inventory.copies.get(key) == "protected":

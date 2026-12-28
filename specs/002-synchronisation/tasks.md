@@ -68,3 +68,14 @@ US4 réutilise le calcul complet sans ajouter de mode d’écriture à la simula
 
 Exemples de travaux parallèles après les prérequis de chaque phase —
 US1 regroupe T004 et T005, US2 T009 et T010, US3 T012 à T014, US4 T017 et T018.
+
+## Phase 8: Convergence
+
+- [X] T022 CRITICAL — Dans `music_sync/sync.py`, couper les absences et invalider tout accord lors du refus d’une lecture sans identifiant de playlist. Couvrir le retour à une lecture fiable dans `tests/test_removals.py` et `tests/test_tracking.py` selon Constitution III, FR-004 et FR-005 (contradicts).
+- [X] T023 CRITICAL — Dans `music_sync/tracking.py`, refuser les journaux SQLite douteux avant ouverture sans les modifier. Vérifier la préservation des annexes et la reprise après interruption dans `tests/test_tracking.py` selon Constitution III et FR-009 (contradicts).
+- [X] T024 Valider les structures des entrées et de la reprise avant écriture dans `music_sync/sync.py` et `music_sync/tracking.py`. Tester accord mal formé, inventaire corrompu et refus sans exception brute dans `tests/test_tracking.py` selon T006, T020 et FR-009 (partial).
+- [X] T025 Distinguer après accord la liste complète des pertes des propositions admissibles dans `music_sync/simulate.py` et vérifier la présence de cibles protégées dans `tests/test_simulate.py` selon FR-003, FR-007 et T014 (partial).
+
+## Phase 9: Convergence
+
+- [X] T026 CRITICAL — Figer les pertes présentées et approuvées dans `music_sync/sync.py`. Vérifier dans `tests/test_safeguards.py` que le passage de quatre pertes à trois rend l’accord initial inapplicable selon Constitution III, FR-007 et US3/AC3 (contradicts).

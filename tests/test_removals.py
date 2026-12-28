@@ -33,3 +33,10 @@ class RemovalTests(unittest.TestCase):
         self.session.step(reading("BCDEFGHIJ", 1802, "gone"), self.copies, 10)
         report = self.session.step(reading("BCDEFGHIJ", 1812, "end"), self.copies, 10)
         self.assertEqual(report.decisions["A"], "propose_removal")
+
+    def test_missing_playlist_breaks_series(self):
+        self.session.step(reading("BCDEFGHIJ", cycle="loss"), self.copies)
+        failure = Reading("offline", "", 60, "unavailable", None, ())
+        self.assertEqual(self.session.step(failure, self.copies).reason, "unavailable")
+        result = self.session.step(reading("BCDEFGHIJ", 1800, "back"), self.copies)
+        self.assertEqual(result.decisions["A"], "wait_absence")

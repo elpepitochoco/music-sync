@@ -2,6 +2,7 @@ from contextlib import closing
 import json
 import sqlite3
 import stat
+import struct
 
 from .config import is_link, settings
 from .sync import Approval, Entry, Inventory, Reading, Report, Session, canonical
@@ -53,6 +54,10 @@ def record(directory, reading, inventory, interval_seconds=None, approval=None):
         info = path.lstat()
         if is_link(info) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
             return Report("storage")
+        with path.open("rb") as stream:
+            header = stream.read(72)
+            if header[18:20] != b"\x01\x01" or header[68:72] != b"MSTR":
+                return Report("storage")
         # SQLite peut laisser son journal de restauration après un arrêt brutal.
         for other in folder.iterdir():
             if other == path:
@@ -62,11 +67,16 @@ def record(directory, reading, inventory, interval_seconds=None, approval=None):
                     or not stat.S_ISREG(extra.st_mode) or extra.st_nlink != 1):
                 return Report("storage")
             with other.open("rb") as stream:
-                if stream.read(8) not in (bytes(8), bytes.fromhex("d9d505f920a163d7")):
-                    return Report("storage")
-        with path.open("rb") as stream:
-            header = stream.read(72)
-            if header[18:20] != b"\x01\x01" or header[68:72] != b"MSTR":
+                journal = stream.read(28)
+            if len(journal) != 28:
+                return Report("storage")
+            magic, count, pages, sector, size = struct.unpack(">8sI4xIII", journal)
+            page_size = int.from_bytes(header[16:18], "big")
+            if (magic not in (bytes(8), bytes.fromhex("d9d505f920a163d7"))
+                    or size != (65536 if page_size == 1 else page_size)
+                    or not 512 <= sector <= 65536 or sector.bit_count() != 1
+                    or not 0 < pages * size <= info.st_size
+                    or extra.st_size < sector + (size + 8) * (1 if count == 0xFFFFFFFF else max(1, count))):
                 return Report("storage")
         with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, timeout=0)) as db, db:
             db.execute("BEGIN IMMEDIATE")

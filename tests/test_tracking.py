@@ -127,3 +127,37 @@ os._exit(7)
         self.assertEqual(result.returncode, 7)
         self.assertEqual(self.save(self.first).reason, "already_seen")
         self.assertEqual(self.save(reading("ABCD", 1, "new")).reason, "ok")
+
+    def test_unknown_playlist_invalidates_approval(self):
+        self.save(reading("E", 0, "loss"))
+        error = Reading("bad", "", 60, "complete", 0, ())
+        self.assertEqual(self.save(error).reason, "inconsistent")
+        self.assertEqual(self.save(error).reason, "already_seen")
+        old = Approval("P", set("ABCD"), "loss")
+        after = self.save(reading("E", 1800, "next"), old)
+        self.assertEqual(after.reason, "mass")
+        self.assertNotIn("propose_removal", after.decisions.values())
+
+    def test_refuse_truncated_journal(self):
+        path = self.directory / "tracking.sqlite3-journal"
+        before = self.path.read_bytes()
+        for data in (bytes(8), bytes(8192), bytes.fromhex("d9d505f920a163d7")):
+            path.write_bytes(data)
+            self.assertEqual(self.save(reading("ABCDE", 1, "new")).reason, "storage")
+            self.assertEqual(path.read_bytes(), data)
+            self.assertEqual(self.path.read_bytes(), before)
+
+    def test_invalid_input_not_persisted(self):
+        self.save(reading("E", 0, "loss"))
+        before = self.path.read_bytes()
+        invalid = Approval("P", list("ABCD"), "loss")
+        self.assertEqual(self.save(reading("E", 1800, "next"), invalid).reason, "storage")
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(self.save(self.first).reason, "already_seen")
+
+    def test_corrupt_inventory(self):
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("UPDATE cycles SET inputs=json_set(inputs,'$[1].copies',json('[]'))")
+        before = self.path.read_bytes()
+        self.assertEqual(self.save(self.first).reason, "storage")
+        self.assertEqual(self.path.read_bytes(), before)

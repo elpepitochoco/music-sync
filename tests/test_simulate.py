@@ -89,3 +89,16 @@ class SimulationTests(unittest.TestCase):
                           approval=session.tracking.challenge)
         self.assertNotIn("Accord confirmé", out.getvalue())
         self.assertIn("Proposer le retrait", out.getvalue())
+
+    def test_approved_losses_include_protected(self):
+        session = Session()
+        copies = Inventory(copies={"A": "protected", "B": "managed", "E": "managed"})
+        session.step(reading("ABCDE"), copies)
+        session.step(reading("E", 0, "loss"), copies)
+        with redirect_stdout(io.StringIO()) as out:
+            simulate.show(session, reading("E", 1800, "again"), copies,
+                          approval=session.tracking.challenge)
+        text = out.getvalue()
+        self.assertIn("Accord confirmé · 4 pertes · A, B, C, D", text)
+        self.assertIn("Proposer le retrait = 1", text)
+        self.assertIn("A · Conserver · cible protégée", text)

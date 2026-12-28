@@ -81,3 +81,18 @@ class SafeguardTests(unittest.TestCase):
         self.assertEqual(self.session.tracking.playlist_id, "P")
         report = self.session.step(reading("ABCD", 6000, "back"), self.inventory)
         self.assertEqual(report.decisions["E"], "wait_absence")
+
+    def test_approval_is_a_snapshot(self):
+        self.session.step(reading("E", 0, "loss"), self.inventory)
+        presented = self.session.tracking.challenge
+        with self.assertRaises(AttributeError):
+            presented.losses.remove("D")
+        selected = set("ABCD")
+        approval = Approval("P", selected, "loss")
+        selected.remove("D")
+        self.assertEqual(approval.losses, set("ABCD"))
+        result = self.session.step(reading("DE", 1800, "changed"), self.inventory,
+                                   approval=approval)
+        self.assertEqual(result.reason, "mass")
+        self.assertEqual(result.losses, tuple("ABC"))
+        self.assertNotIn("propose_removal", result.decisions.values())

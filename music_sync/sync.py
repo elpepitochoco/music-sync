@@ -32,8 +32,13 @@ class Inventory:
 @dataclass(frozen=True)
 class Approval:
     playlist_id: str
-    losses: set[str]
+    losses: set[str] | frozenset[str]
     cycle_id: str
+
+    def __post_init__(self):
+        # Un accord doit rester lié aux pertes affichées, même si la source change.
+        if isinstance(self.losses, set):
+            object.__setattr__(self, "losses", frozenset(self.losses))
 
 
 @dataclass(frozen=True)
@@ -61,12 +66,25 @@ def valid_key(value):
 def evaluate(tracking, reading, inventory, interval_seconds=1800, approval=None):
     if (type(interval_seconds) is not int or interval_seconds <= 0
             or type(reading.at) is not int or reading.at < 0
-            or not valid_key(reading.cycle_id) or not valid_key(reading.playlist_id)
+            or not valid_key(reading.cycle_id)
+            or not isinstance(inventory.sources, (set, frozenset))
+            or not isinstance(inventory.copies, dict)
+            or not isinstance(reading.entries, (list, tuple))
+            or not all(isinstance(entry, Entry) for entry in reading.entries)
             or not all(valid_key(key) for key in (*inventory.sources, *inventory.copies))
             or any(v not in ("managed", "protected") for v in inventory.copies.values())):
         raise ValueError("invalid_input")
 
-    if (reading.status != "complete" or type(reading.total) is not int
+    if approval is not None and (
+            not isinstance(approval, Approval)
+            or not valid_key(approval.playlist_id) or not valid_key(approval.cycle_id)
+            or not isinstance(approval.losses, frozenset) or not approval.losses
+            or not all(valid_key(key) for key in approval.losses)):
+        raise ValueError("invalid_approval")
+
+    # Une lecture sans playlist identifiable interrompt aussi les absences en cours.
+    if (not valid_key(reading.playlist_id) or reading.status != "complete"
+            or type(reading.total) is not int
             or reading.total != len(reading.entries)
             or any(not valid_key(e.video_id) or type(e.available) is not bool
                    or (e.title is not None and not isinstance(e.title, str)) for e in reading.entries)):

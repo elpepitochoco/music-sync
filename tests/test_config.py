@@ -12,6 +12,14 @@ class SettingsTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.env = {"MUSIC_SYNC_STATE_DIR": temp.name}
 
+    def test_interval_without_directory(self):
+        from music_sync.config import interval_seconds
+
+        self.assertEqual(interval_seconds({}), "1800")
+        self.assertEqual(interval_seconds({"MUSIC_SYNC_INTERVAL_SECONDS": "00900"}), "900")
+        with self.assertRaises(ValueError):
+            interval_seconds({"MUSIC_SYNC_INTERVAL_SECONDS": "0"})
+
     def test_interval(self):
         self.assertEqual(settings(self.env)[1], "1800")
         for value in ("900", "000900"):

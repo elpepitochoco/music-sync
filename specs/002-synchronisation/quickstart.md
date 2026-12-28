@@ -1,6 +1,6 @@
-# Recette future · 002
+# Recette · 002
 
-Après réalisation des tâches, utiliser depuis la racine Python 3.11.16 avec SQLite
+Utiliser depuis la racine Python 3.11.16 avec SQLite
 comme en 001. Aucun compte, secret, accès réseau ou dossier musical requis.
 Les seuls états écrits pendant les essais appartiennent aux dossiers temporaires de test.
 

@@ -1,6 +1,6 @@
 # Spécification 002 · Synchronisation en simulation
 
-**Branche** `002-synchronisation` · **Création** 2026-12-28 · **Statut** En préparation
+**Branche** `002-synchronisation` · **Création** 2026-12-28 · **Statut** En revue
 
 Le propriétaire veut comprendre ce que deviendrait sa bibliothèque après chaque
 changement de sélection, sans risquer ses fichiers. Le prototype travaille hors ligne

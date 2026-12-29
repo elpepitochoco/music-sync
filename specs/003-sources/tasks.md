@@ -44,11 +44,11 @@ Après correction, obtenir un seul ajout avec deux copies connues. Comparer les 
 ## Phase 6 · Finalisation
 
 - [X] T019 [P] Documenter dans `README.md` les entrées privées, la préparation unique du verrou et son usage commun à tous les contrôles, les droits, la stabilité de la racine, un exemple fictif de table et les limites de la commande sans historique.
-- [ ] T020 [P] Exécuter `specs/003-sources/quickstart.md` hors ligne et contrôler les résultats de `tests/run.py` sur Debian et Windows via `.github/workflows/ci.yml`. Signaler toute plateforme non vérifiée.
+- [X] T020 [P] Exécuter `specs/003-sources/quickstart.md` hors ligne et contrôler les résultats de `tests/run.py` sur Debian et Windows via `.github/workflows/ci.yml`. Signaler toute plateforme non vérifiée.
 
-### Résultat local de T020
+### Résultats de T020 et T025
 
-Le 29 décembre 2026, 69 tests ont réussi deux fois avec Python 3.11.16 sur Windows et dans le conteneur Debian Bookworm épinglé par la CI, sans réseau pour le conteneur. La commande Windows du workflow a également été vérifiée avec `uv` hors ligne. Les deux vérifications hébergées de `.github/workflows/ci.yml` restent à confirmer à l’ouverture de la pull request. Aucun appel réel à YouTube ni essai sur des fichiers personnels.
+Le 29 décembre 2026, 69 tests ont réussi deux fois avec Python 3.11.16 sur Windows et dans le conteneur Debian Bookworm épinglé par la CI, sans réseau pour le conteneur. La commande Windows du workflow a également été vérifiée avec `uv` hors ligne. La [CI de la PR nº 4](https://github.com/elpepitochoco/music-sync/actions/runs/52425973520) a ensuite validé le code corrigé de `f4a4ac6` avec 73 tests réussis et zéro échec sur [Debian](https://github.com/elpepitochoco/music-sync/actions/runs/52425973520/job/162173442060) et [Windows](https://github.com/elpepitochoco/music-sync/actions/runs/52425973520/job/162173442551). Aucun appel réel à YouTube ni essai sur des fichiers personnels.
 
 ## Ordre et parallélisme
 
@@ -62,4 +62,4 @@ Exemples parallèles dans des fichiers distincts — US1 T005 avec T006, US2 T01
 - [X] T022 F2 — FR-007, SC-004, T012 (partial). Dans `music_sync/sources.py`, isoler le chemin CSV trop long d’une ligne attribuable à une vidéo. Dans `tests/test_mapping.py`, associer A à un fichier valide et B à un champ dépassant la limite par défaut de `csv.field_size_limit()`. Vérifier que A reste disponible et que seule B reçoit un motif local. Préserver le refus global des tables réellement indéchiffrables.
 - [X] T023 F3 — Plan, contexte technique, T013 (partial). Dans `music_sync/sources.py`, limiter les noms conservés aux composants recherchés pendant le parcours des dossiers. Dans `tests/test_mapping.py`, vérifier qu’une cible parmi mille fichiers étrangers ne fait pas conserver tout le répertoire. Préserver le contrôle de casse, le refus des liens et le parcours unique par dossier.
 - [X] T024 F4 — US2 scénario 1, FR-005, T010 (partial). Dans `tests/test_mapping.py`, faire passer deux vidéos homonymes par la lecture fictive puis par la résolution locale, corriger un titre et inverser les occurrences au second passage. Vérifier que chaque identifiant conserve son propre chemin.
-- [ ] T025 F5 — T020, plan de validation (partial). À l’ouverture de la pull request, contrôler les résultats hébergés des jobs `debian` et `windows` de `.github/workflows/ci.yml` pour la révision proposée. Consigner les résultats et ne solder T020 qu’après confirmation des deux jobs. Les 69 tests réussis localement sur chaque plateforme ne prouvent pas cette exécution hébergée.
+- [X] T025 F5 — T020, plan de validation (partial). À l’ouverture de la pull request, contrôler les résultats hébergés des jobs `debian` et `windows` de `.github/workflows/ci.yml` pour la révision proposée. Consigner les résultats et ne solder T020 qu’après confirmation des deux jobs. Les 69 tests réussis localement sur chaque plateforme ne prouvent pas cette exécution hébergée.

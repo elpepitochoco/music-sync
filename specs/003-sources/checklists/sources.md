@@ -1,0 +1,33 @@
+# Revue des exigences · Sélection et sources
+
+**Objet** — juger la précision des protections et de la reprise avant réalisation.
+**Création** — 29 décembre 2026 · [003 Sources](../spec.md) · `$speckit-checklist`
+
+La personne chargée de la revue coche `[x]` uniquement après avoir jugé le critère satisfait dans les exigences. La coche atteste la qualité de la rédaction et ne prouve aucune réalisation.
+
+## Sélection
+
+- [ ] CHK001 Les responsabilités relatives à la visibilité du lien et à l’accès en lecture sont-elles explicites ? [Clarté, Spec §FR-001]
+- [ ] CHK002 La recette distingue-t-elle une occurrence rejouée et une seconde occurrence légitime de la même vidéo ? [Cohérence, Spec §FR-002 et §FR-003]
+- [ ] CHK003 Les critères distinguent-ils le vide complet, la fin prématurée et le refus d’accès ? [Couverture, Spec §US1 et §SC-002]
+- [ ] CHK004 Le devenir des absences en cours et de la référence après échec est-il défini sans ambiguïté ? [Reprise, Spec §FR-004 et §US1]
+- [ ] CHK005 Les limites d’identification d’une vidéo indisponible sont-elles explicites ? [Cas limites, Spec §Cas limites]
+
+## Table privée et originaux
+
+- [ ] CHK006 Les critères excluent-ils une association implicite entre homonymes ou après renommage ? [Précision, Spec §FR-005]
+- [ ] CHK007 Les règles distinguent-elles une erreur globale de table et un conflit limité à une vidéo ? [Complétude, Spec §FR-007 et contrat §Table privée]
+- [ ] CHK008 Le périmètre des cibles autorisées couvre-t-il les liens intermédiaires et les chemins sortants sur les deux plateformes ? [Sécurité, Spec §FR-006 et contrat §Table privée]
+- [ ] CHK009 La responsabilité de vérifier les droits et la distinction entre lisibilité et qualité audio sont-elles établies ? [Hypothèses, Spec §Hypothèses et limites]
+
+## Reprise et confidentialité
+
+- [ ] CHK010 La recette précise-t-elle quelles copies sont déjà connues pour mesurer la reprise ciblée ? [Mesurabilité, Spec §US3 et §SC-003]
+- [ ] CHK011 L’absence de correspondance est-elle distinguée du retrait de la vidéo, y compris pour une copie existante ? [Cohérence, Spec §FR-007 et §FR-008]
+- [ ] CHK012 Le moyen de localiser une attente sans révéler d’identifiant est-il défini avec sa durée de validité ? [Clarté, Spec §FR-009 et modèle §US3]
+- [ ] CHK013 Les exigences de confidentialité couvrent-elles les sorties d’erreur et les données de diagnostic ? [Sécurité, Spec §FR-009 et §SC-005]
+- [ ] CHK014 Les effets interdits d’un contrôle et les limites du contrôle isolé sont-ils vérifiables ? [Périmètre, Spec §FR-010 et contrat §Passage au moteur et sortie]
+
+## Notes
+
+`$speckit-implement` lit ces marqueurs sans les modifier. Consigner les réserves de revue avec leur numéro.

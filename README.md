@@ -2,7 +2,50 @@
 
 Projet de synchronisation d’une bibliothèque musicale entre un serveur Debian, des PC Windows et un téléphone Android pour une écoute hors ligne.
 
-**État du projet — Simulation 002.** Le prototype compare des relevés fictifs hors ligne. Il ne consulte aucune playlist réelle et ne lit, ne crée ni ne supprime de musique. Le déploiement reste à développer.
+**État du projet — Contrôle ponctuel 003.** Le prototype peut lire une playlist et vérifier les correspondances locales en lecture seule. La conversion, la publication, la suppression réelle et la planification restent à développer.
+
+## Contrôler une playlist et ses sources
+
+Utiliser Python 3.11 depuis la racine du dépôt. La simulation 002 ci-dessous reste utilisable sans réseau. Le contrôle 003 contacte YouTube et ne télécharge aucun fichier audio. Vérifier les droits sur chaque original avant de l’associer. Toute personne disposant du lien non répertorié peut consulter la sélection.
+
+Préparer un environnement privé hors dépôt et hors partage. Conserver des dossiers locaux distincts, sans liens, accessibles uniquement aux personnes autorisées.
+
+| Variable | Valeur |
+| --- | --- |
+| `MUSIC_SYNC_PLAYLIST_ID` | Identifiant de la playlist non répertoriée, sans URL |
+| `MUSIC_SYNC_API_KEY` | Clé restreinte à YouTube Data API v3, injectée en privé, jamais en argument |
+| `MUSIC_SYNC_SOURCE_DIR` | Chemin absolu du dossier des originaux autorisés, en lecture seule |
+| `MUSIC_SYNC_MAPPING_FILE` | Chemin absolu du CSV privé, hors des dossiers audio et d’état |
+| `MUSIC_SYNC_STATE_DIR` | Dossier privé du socle commun à tous les lancements sur cette installation |
+| `MUSIC_SYNC_INTERVAL_SECONDS` | Intervalle de confirmation du moteur, 1 800 secondes par défaut |
+
+Une seule fois, après avoir défini le dossier d’état existant, créer son verrou avec cette commande. Elle refuse d’écraser un fichier existant. Le contrôle lui-même ne crée ni verrou ni base.
+
+```text
+python -B -c "import os, pathlib; p = pathlib.Path(os.environ['MUSIC_SYNC_STATE_DIR']) / 'sources.lock'; p.open('xb').write(b'0')"
+```
+
+Le verrou doit rester un fichier ordinaire d’un octet. Ne jamais le remplacer pendant un contrôle. Garder la table et l’arborescence stables pendant la lecture. Utiliser un CSV UTF-8 avec cet en-tête et une ligne par vidéo. Respecter la casse, séparer les dossiers par `/` et entourer les chemins contenant une virgule de guillemets. Exemple fictif.
+
+```csv
+video_id,relative_path
+clip_A,"Sessions/Été, prise 1.m4a"
+clip_B,Archive/Original.flac
+```
+
+Lancer le contrôle ponctuel avec les variables privées déjà chargées.
+
+```text
+python -B -m music_sync.sources
+```
+
+Le bilan affiche les décomptes. Une attente indique le rang de la première occurrence dans ce relevé, à partir de 1. Par exemple, `position=3 reason=missing` invite à vérifier le fichier du troisième élément. Corriger la cause et relancer. Consulter le [contrat des sorties](specs/003-sources/contracts/sources.md) et les [motifs d’attente](specs/003-sources/data-model.md).
+
+- Code 0 — lecture complète, attentes possibles. Un ajout proposé signifie que le fichier est lisible. Son contenu audio reste à vérifier.
+- Code 1 — lecture impossible, incomplète ou incohérente, sélection bloquée ou verrou occupé (`busy`). Attendre la fin du contrôle en cours avant de réessayer.
+- Code 2 — vérifier la configuration et le verrou. En cas d’erreur interne, garder les données privées et reproduire avec des entrées fictives.
+
+La commande repart sans historique ni copies déclarées. Une nouvelle exécution peut donc reproposer les mêmes ajouts. La [recette hors ligne](specs/003-sources/quickstart.md) vérifie la reprise avec un état explicitement fourni au moteur.
 
 ## Simuler la synchronisation
 

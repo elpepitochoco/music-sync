@@ -25,6 +25,8 @@ def main():
         loader = unittest.TestLoader()
         try:
             suite = loader.discover(str(root / "tests"))
+            if sys.platform == "linux" and Path("/etc/debian_version").exists():
+                suite.addTests(loader.loadTestsFromName("audio_debian"))
             if loader.errors:
                 raise RuntimeError
             suite.run(result)

@@ -69,7 +69,9 @@ def read(playlist_id, api_key, cycle_id, at, transport=request):
                         or resource["kind"] != "youtube#video"):
                     return failure("inconsistent")
                 seen.add(occurrence)
-                entries.append(Entry(key(resource["videoId"])))
+                title = snippet.get("title")
+                entries.append(Entry(key(resource["videoId"]),
+                                     title if isinstance(title, str) else None))
 
             if "nextPageToken" not in data:
                 if len(entries) < total:

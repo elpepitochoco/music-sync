@@ -11,6 +11,8 @@ class ReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             tests = Path(root) / "tests"
             tests.mkdir()
+            # La copie isolée ne charge aucun test d’intégration du dépôt.
+            (tests / "audio_debian.py").touch()
             runner = shutil.copy(Path(__file__).with_name("run.py"), tests)
             (tests / "test_probe.py").write_text("""
 import unittest

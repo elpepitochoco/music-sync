@@ -1,6 +1,6 @@
 # 004 · Préparation et publication audio
 
-**Branche** `004-audio` · 29 décembre 2026 · En préparation
+**Branche** `004-audio` · 29 décembre 2026 · Implémentée, recette sur appareils en attente
 [Besoins V1](../../docs/specifications.md) · F02, F04, F05 et F07
 
 Le propriétaire veut écouter ses fichiers autorisés hors ligne sur Windows et Android, retrouver les morceaux dans son lecteur et garder la dernière copie valide en cas d’erreur.

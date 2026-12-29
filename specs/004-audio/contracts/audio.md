@@ -1,6 +1,6 @@
 # Contrat proposé · Publication audio
 
-## Commandes futures
+## Commandes
 
 - `python -B -m music_sync.audio` prépare les ajouts éligibles d’une seule lecture.
 - `python -B -m music_sync.audio --replace ALIAS REVISION` limite la transaction métier à cette seule copie. Le propriétaire reprend le suffixe local du fichier et sa révision courante, indiquée pour les copies gérées par position dans le bilan. L’alias local figure dans le nom publié, jamais dans les journaux. Aucun chemin, secret ou identifiant YouTube en argument.

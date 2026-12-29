@@ -1,6 +1,6 @@
 # Recette prévue après réalisation de 004
 
-Les commandes audio et leurs tests restent à implémenter. Aucun morceau personnel ni clé réelle dans la CI.
+Les commandes audio et leurs tests sont disponibles. Aucun morceau personnel ni clé réelle dans la CI.
 
 ## Recette automatisée
 
@@ -31,6 +31,8 @@ Sur Windows, lancer deux fois `python -B tests/run.py` avec le même Python pour
 Pour les scénarios de reprise, conserver le même dossier temporaire entre les passages d’un même test. Comparer les empreintes des fichiers, les révisions et le nombre d’appels aux outils. Deux exécutions indépendantes de la suite vérifient sa reproductibilité.
 
 ## Recette privée sur appareils
+
+**En attente — SC-002 et F04.** Zéro lecture sur appareil réalisée sur les quatre prévues. Les tests de décodage sur Debian et la suite portable Windows ne confirment pas la lecture sur les appareils du propriétaire.
 
 Après validation des droits, préparer une bibliothèque vide isolée, un espace temporaire privé et les [variables du contrat](contracts/audio.md). Désactiver toute distribution. Utiliser une sélection de recette limitée aux deux signaux audibles autorisés d’US1, un AAC compatible et un WAV PCM à convertir. Lancer `python -B -m music_sync.audio` sur le serveur avec deux sources autorisées, puis relancer à l’identique. Attendre deux publications puis deux conservations. Avant de changer la source ou la copie, transférer et écouter ces deux premiers résultats selon le protocole ci-dessous. Après les quatre lectures, sur cette seule bibliothèque d’essai, utiliser `python -B -m music_sync.audio --replace ALIAS REVISION` avec les valeurs de la copie choisie après modification de sa source.
 

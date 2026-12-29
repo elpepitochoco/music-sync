@@ -2,9 +2,9 @@ from contextlib import closing
 import json
 import sqlite3
 import stat
-import struct
 
 from .config import is_link, settings
+from .state import valid_journal
 from .sync import Approval, Entry, Inventory, Reading, Report, Session, canonical
 
 
@@ -62,21 +62,8 @@ def record(directory, reading, inventory, interval_seconds=None, approval=None):
         for other in folder.iterdir():
             if other == path:
                 continue
-            extra = other.lstat()
-            if (other.name != "tracking.sqlite3-journal" or is_link(extra)
-                    or not stat.S_ISREG(extra.st_mode) or extra.st_nlink != 1):
-                return Report("storage")
-            with other.open("rb") as stream:
-                journal = stream.read(28)
-            if len(journal) != 28:
-                return Report("storage")
-            magic, count, pages, sector, size = struct.unpack(">8sI4xIII", journal)
-            page_size = int.from_bytes(header[16:18], "big")
-            if (magic not in (bytes(8), bytes.fromhex("d9d505f920a163d7"))
-                    or size != (65536 if page_size == 1 else page_size)
-                    or not 512 <= sector <= 65536 or sector.bit_count() != 1
-                    or not 0 < pages * size <= info.st_size
-                    or extra.st_size < sector + (size + 8) * (1 if count == 0xFFFFFFFF else max(1, count))):
+            if (other.name != "tracking.sqlite3-journal"
+                    or not valid_journal(other, header, info.st_size)):
                 return Report("storage")
         with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, timeout=0)) as db, db:
             db.execute("BEGIN IMMEDIATE")

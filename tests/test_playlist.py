@@ -104,3 +104,12 @@ class Pages(unittest.TestCase):
                     report, state = sync.evaluate(prior, result, sync.Inventory())
                     self.assertEqual((report.decisions, state.reference, state.absences),
                                      ({}, {"x"}, {}))
+
+
+    def test_title_is_optional(self):
+        data = page("clip", "clip", "clip")
+        for item, title in zip(data["items"], [None, 42, "Aube"]):
+            item["snippet"]["title"] = title
+        result = read(Transport(data))
+        self.assertEqual([e.title for e in result.entries], [None, None, "Aube"])
+        self.assertEqual(len({e.video_id for e in result.entries}), 1)

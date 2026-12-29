@@ -157,7 +157,28 @@ def waits(positions, decisions, issues):
             if decisions[v] == "wait_source"}
 
 
-def check(env, cycle_id, at, tracking, copies, transport=playlist.request):
+@dataclass(frozen=True)
+class Parameters:
+    directory: Path
+    root: Path
+    table: Path
+    playlist_id: str
+    api_key: str
+    interval: int
+
+
+@dataclass
+class Selection:
+    reading: sync.Reading
+    report: sync.Report
+    tracking: sync.Tracking
+    positions: dict[str, int]
+    paths: dict[str, str]
+    issues: dict[str, str]
+    titles: dict[str, list[str]]
+
+
+def parameters(env):
     directory, seconds = settings(env)
     interval = int(seconds)
     root = Path(env.get("MUSIC_SYNC_SOURCE_DIR", ""))
@@ -178,17 +199,33 @@ def check(env, cycle_id, at, tracking, copies, transport=playlist.request):
             or root.is_relative_to(directory)):
         raise ValueError("configuration")
 
-    with exclusive(directory):
-        reading = playlist.read(playlist_id, api_key, cycle_id, at, transport)
-        positions = {}
-        for i, entry in enumerate(reading.entries, 1):
-            positions.setdefault(entry.video_id, i)
-        paths, issues = resolve(root, table, positions) if positions else ({}, {})
-        inventory = sync.Inventory(set(paths), copies)
-        report, proposed = sync.evaluate(tracking, reading, inventory, interval)
-        additions = {v: path for v, path in paths.items() if report.decisions[v] == "add"}
-        return Result(report, proposed, additions, waits(positions, report.decisions, issues),
-                      reading.status, reading.total, len(positions))
+    return Parameters(directory, root, table, playlist_id, api_key, interval)
+
+
+def select(params, cycle_id, at, tracking, copies, transport):
+    """Le propriétaire du verrou le conserve jusqu’à la fin du cycle."""
+    reading = playlist.read(params.playlist_id, params.api_key, cycle_id, at, transport)
+    positions = {}
+    titles = {}
+    for i, entry in enumerate(reading.entries, 1):
+        positions.setdefault(entry.video_id, i)
+        if entry.title:
+            titles.setdefault(entry.video_id, []).append(entry.title)
+    paths, issues = resolve(params.root, params.table, positions) if positions else ({}, {})
+    report, proposed = sync.evaluate(tracking, reading, sync.Inventory(set(paths), copies),
+                                     params.interval)
+    return Selection(reading, report, proposed, positions, paths, issues, titles)
+
+
+def check(env, cycle_id, at, tracking, copies, transport=playlist.request):
+    params = parameters(env)
+    with exclusive(params.directory):
+        batch = select(params, cycle_id, at, tracking, copies, transport)
+        decisions = batch.report.decisions
+        additions = {v: path for v, path in batch.paths.items() if decisions[v] == "add"}
+        return Result(batch.report, batch.tracking, additions,
+                      waits(batch.positions, decisions, batch.issues),
+                      batch.reading.status, batch.reading.total, len(batch.positions))
 
 
 def main(env, transport=playlist.request):

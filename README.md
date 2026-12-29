@@ -2,7 +2,46 @@
 
 Projet de synchronisation d’une bibliothèque musicale entre un serveur Debian, des PC Windows et un téléphone Android pour une écoute hors ligne.
 
-**État du projet — Contrôle ponctuel 003.** Le prototype peut lire une playlist et vérifier les correspondances locales en lecture seule. La conversion, la publication, la suppression réelle et la planification restent à développer.
+**État du projet — Publication audio 004.** Le serveur peut produire localement des M4A AAC à partir des fichiers autorisés. Les contrôles 002 et 003 restent sans écriture. Aucun téléchargement audio, retrait réel, transfert ni lancement périodique.
+
+## Publier sur Debian
+
+Préparer les [variables privées de 003](#contrôler-une-playlist-et-ses-sources) et son verrou avant toute publication. Utiliser Python 3.11 et le paquet Debian `ffmpeg` fournissant aussi `ffprobe`. La recette automatisée utilise Debian Bookworm. Vérifier les versions installées avec `ffmpeg -version` et `ffprobe -version`.
+
+Ajouter deux dossiers locaux existants et initialement vides. Ils doivent être distincts, sans liens ni imbrication, sur le même système de fichiers avec liens physiques et renommage atomique, hors dépôt, état, table et originaux.
+
+- `MUSIC_SYNC_LIBRARY_DIR` reçoit les fichiers publiés. Seul ce dossier pourra être distribué en 005.
+- `MUSIC_SYNC_STAGING_DIR` reçoit une préparation à la fois. Lui réserver l’accès exclusif du compte de service et l’espace pour la nouvelle copie.
+
+Maintenir un seul auteur et des arborescences stables, monter les originaux en lecture seule. Garder les mêmes volumes et le registre privé `audio.sqlite3` dans `MUSIC_SYNC_STATE_DIR` entre les contrôles. Le registre mémorise l’identité des dossiers de préparation et de publication. Un changement de répertoire ou un journal SQLite non reconnu suspend la reprise. Restaurer les dossiers d’origine et examiner l’état en privé avant toute relance. Un ancien registre sans preuve de rattachement est refusé. Les bases existantes ne sont pas migrées. Sauvegarder ensemble registre et bibliothèque à l’arrêt. Tester d’abord avec des fichiers autorisés isolés.
+
+Depuis la racine du dépôt, effectuer une simulation puis, uniquement pour publier les ajouts, lancer la deuxième commande.
+
+```text
+python -B -m music_sync.sources
+python -B -m music_sync.audio
+```
+
+La simulation isolée ne connaît pas les copies existantes. La publication refait une lecture sous verrou, vérifie les copies et conserve celles déjà gérées. Elle accepte WAV PCM, FLAC, MP3 et MP4/M4A avec piste AAC. Le flux AAC-LC mono ou stéréo à 44,1 ou 48 kHz est copié directement. Les autres entrées admises sont encodées sans normalisation du volume. Seuls le titre, l’artiste et l’album sont repris comme champs descriptifs. Vérifier soi-même que ces textes peuvent être partagés, y compris le titre de playlist utilisé en secours.
+
+### Remplacer une seule copie
+
+Une modification de l’original ne déclenche aucun remplacement automatique. Relever les 32 caractères de l’alias après le dernier séparateur ` - ` du fichier, sans l’extension. Relever aussi la révision indiquée pour son rang dans le dernier bilan. Remplacer les deux paramètres ci-dessous par ces valeurs.
+
+```text
+python -B -m music_sync.audio --replace ALIAS REVISION
+```
+
+La commande cible exclusivement cette copie et conserve son nom. Une demande réussie avance la révision, même à résultat identique. Un rejeu périmé est refusé. Ne jamais fournir un chemin ou un identifiant YouTube en argument.
+
+### Lire le bilan et reprendre
+
+- **0** — succès, avec éventuelles attentes. Corriger la table ou la source puis relancer.
+- **1** — contrôle bloqué, refus ou échec individuel. Consulter le rang et le motif. Attendre la fin d’un contrôle concurrent. En cas de conflit, vérifier la copie et son origine avant toute intervention.
+- **2** — configuration, outils ou registre à vérifier. En cas de doute sur la propriété ou de temporaire inconnu, arrêter les écritures et examiner les sauvegardes. Ne jamais réinitialiser automatiquement le registre ni vider le dossier de préparation.
+- **130** — interruption clavier. Au lancement suivant, les intentions connues sont rapprochées des fichiers avant toute nouvelle préparation. Une opération de remplacement non publiée exige une nouvelle invocation explicite.
+
+Voir le [contrat des motifs et limites](specs/004-audio/contracts/audio.md) et la [recette hors ligne](specs/004-audio/quickstart.md). La lecture réelle sur Windows et Android reste à confirmer.
 
 ## Contrôler une playlist et ses sources
 
@@ -86,7 +125,7 @@ avant de relancer. Aucune réparation automatique.
 
 ## Reproduire les tests
 
-Lancer `python -B tests/run.py` deux fois sans configurer de dossier. Les tests
+Lancer `python -B tests/run.py` deux fois sans configurer de dossier. Sous Debian, installer le paquet `ffmpeg` avant de lancer les tests. La suite y inclut les essais réels des outils audio. Windows exécute la suite portable. Les tests
 créent leurs propres données temporaires. La CI utilise Python 3.11.16 sur Debian
 et Windows. Le rapport indique aussi la version SQLite. Sur Windows, `uv` 0.12.5
 fournit cette version de Python en CI. Il reste facultatif en local.

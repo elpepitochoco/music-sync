@@ -208,3 +208,18 @@ sources.check(os.environ, 'test', 0, sync.Tracking(), {}, hold)
         except KeyboardInterrupt:
             self.fail("uncaught interrupt")
         self.assertEqual(self.cli(Transport(page("A")))[0], 0)
+
+
+    def test_shared_selection_under_one_lock(self):
+        params = sources.parameters(self.env)
+        transport = Transport(page("A", "B", "C"))
+        with sources.exclusive(self.state):
+            batch = sources.select(params, "cycle", 1, sync.Tracking(), {}, transport)
+            self.assertEqual(len(batch.positions), 3)
+            self.assertEqual(len(transport.calls), 1)
+            self.assertEqual(self.cli(Transport()), (1, "busy\n"))
+        for data, reason in [(page("A"), "mass"), (page(), "empty"),
+                             (page("A", total=2), "partial")]:
+            result = sources.check(self.env, "later", 2, batch.tracking, {}, Transport(data))
+            self.assertEqual(result.report.reason, reason)
+            self.assertEqual(result.tracking.reference, batch.tracking.reference)

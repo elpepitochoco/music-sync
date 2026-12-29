@@ -10,7 +10,7 @@ imposés. L’[audit](audit-v1.md) fournit les cas limites. La
 | [001-socle](../specs/001-socle/spec.md) · Python, configuration de l’intervalle (F01), journaux, SQLite, CI | Initialiser puis rouvrir hors ligne sans perte ni fuite. Fournir un état versionné sans figer les tables métier. |
 | [002-synchronisation](../specs/002-synchronisation/spec.md) · F02, F03, F06, F07, F10 | Comparer des relevés fictifs par identifiant, distinguer occurrences et titres, conserver la référence et reprendre après interruption. Simuler deux fois le même plan motivé sans écriture. Tester absences, réajout, homonymes, fichier étranger et blocages de l’audit. Aucune suppression réelle pendant le prototype. |
 | [003-sources](../specs/003-sources/spec.md) · F01, F02, F10 | Fournir à 002 un relevé complet ou un échec explicite. Compter avant dédoublonnage, couvrir 51 entrées, page manquante et accès expiré. Associer séparément des sources autorisées en lecture seule. Montrer attente motivée et reprise ciblée sans bloquer les autres titres. |
-| 004-audio · F02, F04, F05, F07 | Transformer les sources disponibles en M4A AAC vérifiés, préserver le flux compatible, normaliser les métadonnées et les noms Windows. Publier atomiquement, conserver la copie valide en cas d’erreur et éviter une seconde conversion. |
+| [004-audio](../specs/004-audio/spec.md) · F02, F04, F05, F07 | Transformer les sources disponibles en M4A AAC vérifiés, préserver le flux compatible, normaliser les métadonnées et les noms Windows. Publier atomiquement, conserver la copie valide en cas d’erreur et éviter une seconde conversion. |
 | 005-distribution · F01, F04, F06, F08, F09 | Documenter déploiement Debian, sauvegarde et restauration, Docker Compose, déclencheur unique sans chevauchement et intervalle de 001. Distribuer uniquement les fichiers publiés via Syncthing et WireGuard. Tester envoi serveur, réception clients, reconnexion, restauration locale, mobilité et écoute hors ligne. |
 
 ## Décisions validées pour 002
@@ -26,12 +26,15 @@ Le 2026-12-29, le propriétaire a choisi une playlist non répertoriée avec cl�
 et une table manuelle de correspondance vers les fichiers locaux autorisés en
 lecture seule. Les originaux conservent leurs noms.
 
+## Décisions validées pour 004
+
+Le 2026-12-29, le propriétaire a retenu le volume d’origine, le titre local puis le titre nettoyé de la playlist puis un libellé neutre, et le remplacement explicite d’une copie valide. Une nouvelle source seule ne déclenche aucun écrasement.
+
 ## Décisions à faire valider
 
 - **003** — Vérifier les droits et mesurer sur un échantillon réel combien de titres
   ont une correspondance exploitable. Une disparition sans identifiant reste ambiguë.
-- **004** — Préciser si la normalisation inclut le volume et, dans ce cas, arbitrer
-  la cible et la préservation du flux AAC avant tout traitement qui le modifierait.
+- **004** — Confirmer les lectures hors ligne et l’affichage des métadonnées sur les appareils Windows et Android du propriétaire.
 - **005** — Valider la recette Windows et Android sur appareils, y compris écran éteint.
   Les 30 minutes par défaut concernent le contrôle serveur. La livraison mobile dépend
   de la reconnexion. Avant les retraits réels, appliquer les prérequis de la constitution

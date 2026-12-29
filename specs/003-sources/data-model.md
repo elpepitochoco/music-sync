@@ -6,7 +6,7 @@ Les noms ci-dessous désignent aussi des champs de réponses ou de fichiers. Auc
 
 - `Page.total` — entier naturel strictement typé, identique sur chaque page, égal au nombre final d’occurrences.
 - `Page.next_token` — absent à la fin, sinon chaîne opaque non vide jamais rencontrée. Une page intermédiaire doit faire progresser le décompte sans atteindre le total.
-- `Item.id` — identifiant d’occurrence non vide, unique dans le relevé.
+- `Item.id` — chaîne d’occurrence non vide, sans espaces seuls, unique dans le relevé.
 - `Item.playlist_id` — identifiant brut identique à la playlist demandée.
 - `Item.video_id` — identifiant brut obligatoire et sensible à la casse. Les répétitions entre occurrences sont légitimes.
 
@@ -33,4 +33,4 @@ Réutiliser les objets de [002](../../music_sync/sync.py).
 - `Wait.position` — rang de la première occurrence, à partir de 1, unique dans le bilan, valable seulement pour ce contrôle.
 - `Wait.reason` — une valeur parmi `table_invalid`, `unmapped`, `ambiguous`, `unsafe`, `missing`, `unreadable`, par ordre de priorité.
 
-Seule une décision `wait_source` reçoit un motif. Recalculer les associations à chaque contrôle. Une correction rend possible `add`, une copie connue donne `keep`. L’état suivant provient uniquement de 002. Un échec de lecture interrompt les absences sans changer la référence. Aucun compteur de reprise supplémentaire.
+Pour une vidéo absente de la sélection, 002 conserve la maîtrise des propositions de retrait. Seule une décision `wait_source` reçoit un motif. Recalculer les associations à chaque contrôle. Une correction rend possible `add`, une copie protégée ou une copie gérée toujours sélectionnée donne `keep`. L’état suivant provient uniquement de 002. Un échec de lecture interrompt les absences sans changer la référence. Aucun compteur de reprise supplémentaire.

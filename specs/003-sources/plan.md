@@ -22,7 +22,7 @@ Lire une playlist non répertoriée, valider toutes les occurrences puis résoud
 | II Indépendance | Partir des besoins V1 | Documentation publique et exemples originaux uniquement |
 | III Conservation | Protéger les originaux et la référence | Lecture seule, échec explicite, aucun retrait exécuté |
 | IV Confidentialité | Limiter les données exposées | Clé hors URL, table privée, motifs fermés et positions |
-| V Idempotence | Un seul contrôle à la fois | Appel synchrone sans état écrit, sérialisation des déclenchements en 005 |
+| V Idempotence | Un seul contrôle à la fois | Verrou système non bloquant pour tout contrôle dès 003, déclencheur unique en 005 |
 | VI Reproductibilité | Aucune clé requise en CI | Transport fictif, deux systèmes et données temporaires |
 | VII Compatibilité | Préserver le déploiement cible | Chemins contrôlés sur Debian et Windows, aucun changement client |
 
@@ -37,11 +37,13 @@ Aucune dérogation nécessaire à la conception. Les preuves d’exécution rest
 | Emplacement futur | Responsabilité |
 | --- | --- |
 | `music_sync/playlist.py` | Transport, validation des pages et adaptation au relevé de 002 |
-| `music_sync/sources.py` | Table, validation locale, appel à 002 et commande ponctuelle |
+| `music_sync/sources.py` | Exclusion mutuelle, table, validation locale, appel à 002 et commande ponctuelle |
 | `music_sync/config.py` et `music_sync/sync.py` | Réutiliser les contrôles existants et la décision pure sans changer les contrats |
 | `tests/test_playlist.py`, `tests/test_mapping.py` et `tests/test_sources.py` | Recettes indépendantes puis intégration hors ligne |
 | `README.md` | Utilisation privée et limites du contrôle |
 
 ## Limites de complexité
+
+Réutiliser le dossier privé de 001 et un fichier de verrouillage préexistant. Le verrou système se libère à la fermeture ou à la fin du processus, sans écriture de journal ni création de base. Un simple indicateur en mémoire laisserait passer deux commandes distinctes.
 
 Aucun service permanent, cache, téléchargement audio ou moteur de comparaison parallèle. La vérification du flux appartient à 004. Le déclencheur, les délais de reprise et l’exploitation durable relèvent de 005. Le propriétaire doit encore valider les droits et la couverture réelle de sa table.

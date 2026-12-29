@@ -49,9 +49,9 @@ Une vidéo indisponible encore identifiée reste présente. Une occurrence sans 
 - **FR-005** Pour chaque vidéo distincte sélectionnée, chercher exclusivement sa correspondance explicite dans la table privée. Ne déduire aucune association du nom, du titre ou de la proximité des fichiers.
 - **FR-006** Accepter uniquement un fichier ordinaire lisible du dossier autorisé, sans suivre de lien ni sortir de ce dossier. Ne jamais modifier les originaux ou la table, ni récupérer d’audio en ligne.
 - **FR-007** Distinguer table inutilisable, correspondance absente ou ambiguë, cible interdite, fichier absent ou illisible. Isoler les défauts attribuables à un seul identifiant. Une attente ne vaut jamais absence de la playlist.
-- **FR-008** Réexaminer les attentes à chaque nouveau contrôle, conserver les copies déjà protégées ou gérées et proposer une seule source par vidéo à ajouter. À entrées inchangées, reproduire le même bilan.
+- **FR-008** Réexaminer les attentes à chaque nouveau contrôle, conserver les copies protégées et les copies gérées des vidéos toujours sélectionnées et proposer une seule source par vidéo à ajouter. À entrées inchangées, reproduire le même bilan lors de contrôles successifs.
 - **FR-009** Permettre de repérer localement chaque attente et son motif. Exclure des sorties, journaux et erreurs les clés, liens, identifiants réels, titres, chemins et réponses brutes. Garder les données privées hors dépôt et partage.
-- **FR-010** Limiter le contrôle à la simulation sans écriture persistante, conversion, publication, suppression ou validation de retrait.
+- **FR-010** Limiter le contrôle à la simulation sans écriture persistante, conversion, publication, suppression ou validation de retrait. Refuser un second contrôle simultané et permettre la reprise après interruption.
 
 ## Entités
 
@@ -65,7 +65,7 @@ Une vidéo indisponible encore identifiée reste présente. Une occurrence sans 
 - **SC-002** Pour chaque anomalie de FR-003, aucune décision de retrait et aucune modification de référence. Une lecture vide complète reste reconnaissable.
 - **SC-003** Sur trois vidéos, obtenir deux ajouts et une attente motivée, puis un seul ajout après correction et déclaration des deux copies.
 - **SC-004** Pour chaque défaut de FR-007, identifier les attentes concernées, sans accès hors périmètre ni faux retrait. Aucun fichier modifié.
-- **SC-005** Deux simulations identiques donnent le même bilan, sans valeur privée témoin dans les sorties ni changement d’état durable.
+- **SC-005** Deux simulations successives à entrées et état identiques donnent le même bilan, sans valeur privée témoin dans les sorties ni changement d’état durable. Lors de deux lancements concurrents valides sur la même installation, un seul accède à la playlist. Après interruption, un nouveau lancement peut la lire.
 
 ## Hypothèses et limites
 

@@ -16,8 +16,8 @@ Suivre le [plan](plan.md), le [modèle](data-model.md) et le [contrat](contracts
 
 Livraison minimale autonome. Sur deux pages fictives obtenir 51 occurrences et 50 vidéos. Distinguer vide, panne et incohérence sans déplacer la référence (FR-001 à FR-004, SC-001 et SC-002).
 
-- [ ] T005 [P] [US1] Tester dans `tests/test_playlist.py` les paramètres, la clé hors URL, le délai, les redirections, les refus et quotas, les homonymes, les doublons, les pages et champs invalides du contrat.
-- [ ] T006 [P] [US1] Tester dans `tests/test_sources.py` la transmission à 002 du vide, des pertes massives, du changement de playlist, d’une vidéo indisponible identifiée et d’une interruption entre deux absences.
+- [ ] T005 [P] [US1] Tester dans `tests/test_playlist.py` les paramètres, la clé hors URL, le délai, les redirections, les refus et quotas, 51 occurrences sur deux pages dont deux homonymes et une vidéo répétée, les pages et champs invalides du contrat, y compris les anomalies combinées.
+- [ ] T006 [P] [US1] Tester dans `tests/test_sources.py` la transmission à 002 du vide, des pertes massives, du changement de playlist, d’une vidéo indisponible identifiée et d’une interruption entre deux absences. Pour chaque anomalie de FR-003, vérifier le statut, la référence intacte, la série interrompue et l’absence de retrait.
 - [ ] T007 [US1] Réaliser dans `music_sync/playlist.py` le GET HTTPS substituable du contrat sans redirection, avec fermeture systématique et erreurs filtrées.
 - [ ] T008 [US1] Valider la pagination et construire les occurrences dans `music_sync/playlist.py` selon `data-model.md` pour `Page.total`, `Page.next_token`, `Item.id`, `Item.playlist_id` et `Item.video_id`.
 - [ ] T009 [US1] Construire les succès et échecs dans `music_sync/playlist.py` selon `data-model.md` pour `Reading.cycle_id`, `Reading.at`, `Reading.status`, `Reading.total` et `Reading.entries`. Exécuter T005 et T006 avec le moteur existant.
@@ -26,24 +26,24 @@ Livraison minimale autonome. Sur deux pages fictives obtenir 51 occurrences et 5
 
 Sur une sélection fictive sans transport, résoudre deux homonymes et isoler la troisième cible défectueuse, sans toucher aux originaux (FR-005 à FR-007, SC-003 et SC-004).
 
-- [ ] T010 [P] [US2] Tester dans `tests/test_mapping.py` la table du contrat, les accents et virgules, les doublons de lignes, les entrées étrangères, les erreurs globales et chaque motif local.
-- [ ] T011 [P] [US2] Tester dans `tests/test_sources.py` les sorties de racine, liens, jonctions, variantes de casse, fichiers spéciaux et permissions, avec doublures des attributs indisponibles et contrôle des ouvertures.
-- [ ] T012 [US2] Lire la table privée dans `music_sync/sources.py` selon `data-model.md` pour `Mapping.video_id` et `Mapping.relative_path` en distinguant erreurs globales et ambiguïtés locales.
+- [ ] T010 [P] [US2] Tester dans `tests/test_mapping.py` la table du contrat, les accents et virgules, les doublons de lignes, les entrées étrangères, les erreurs globales et chaque motif local. Distinguer une ligne mal formée attribuable d’une erreur globale. Permuter les homonymes et corriger leurs titres sans changer les associations.
+- [ ] T011 [P] [US2] Tester dans `tests/test_sources.py` la table et les originaux, y compris les sorties de racine, liens physiques et symboliques, jonctions, variantes de casse, fichiers spéciaux et permissions, avec doublures des attributs indisponibles et contrôle des ouvertures.
+- [ ] T012 [US2] Lire la table privée dans `music_sync/sources.py` selon `data-model.md` pour `Mapping.video_id` et `Mapping.relative_path` après validation du chemin et du type de la table. Distinguer erreurs globales et défauts locaux selon le contrat.
 - [ ] T013 [US2] Vérifier les composants et la lisibilité dans `music_sync/sources.py` avec `config.is_link`. Constituer les correspondances sélectionnées et l’inventaire selon `data-model.md` pour `Inventory.sources` et `Inventory.copies`. Relancer T010 et T011.
 
 ## Phase 5 · US3 · Reprise et diagnostic (P3)
 
 Après correction, obtenir un seul ajout avec deux copies connues. Comparer les sorties et les originaux de deux contrôles identiques (FR-008 à FR-010, SC-003 à SC-005).
 
-- [ ] T014 [P] [US3] Tester dans `tests/test_sources.py` le parcours complet avec transport fictif, correction, disparition de ligne, copie protégée, état précédent, erreur de lecture et absence d’écriture.
+- [ ] T014 [P] [US3] Tester dans `tests/test_sources.py` le parcours complet avec transport fictif, correction, disparition de ligne, copie protégée, état précédent, erreur de lecture sans accès à la table et absence d’écriture. Comparer les bilans de deux simulations identiques, les originaux, la table et l’état avant et après. Vérifier les décomptes de SC-003 et les seuls chemins proposés.
 - [ ] T015 [P] [US3] Tester dans `tests/test_mapping.py` la première position d’une attente répétée et la priorité des motifs sur les défauts combinés.
-- [ ] T016 [US3] Tester dans `tests/test_sources.py` la commande isolée, ses codes, les paramètres manquants et les erreurs injectées contenant des valeurs privées témoins sur les deux flux de sortie.
-- [ ] T017 [US3] Relier lecture, inventaire et `sync.evaluate` dans `music_sync/sources.py` avec intervalle de 001, état fourni et chemins réservés aux ajouts. Construire les attentes selon `data-model.md` pour `Wait.position` et `Wait.reason`.
-- [ ] T018 [US3] Ajouter dans `music_sync/sources.py` la commande ponctuelle, les contrôles de configuration, le bilan filtré et les codes du contrat. Relancer T014 à T016.
+- [ ] T016 [US3] Tester dans `tests/test_sources.py` la commande isolée, ses codes, les paramètres manquants, les intervalles par défaut, personnalisé et invalide, les refus avant cycle sans requête et les erreurs injectées contenant des valeurs privées témoins sur les deux flux de sortie. Couvrir le verrou absent, invalide ou occupé, deux processus concurrents, la libération sur erreur et la reprise après interruption, sans service distant.
+- [ ] T017 [US3] Relier lecture, inventaire et `sync.evaluate` dans `music_sync/sources.py` sous le verrou commun du contrat avec intervalle de 001 converti en secondes entières selon le contrat, état fourni et chemins réservés aux ajouts. Construire les attentes selon `data-model.md` pour `Wait.position` et `Wait.reason`.
+- [ ] T018 [US3] Ajouter dans `music_sync/sources.py` la commande ponctuelle, les contrôles de configuration de 001 et des chemins privés, le bilan filtré et les codes du contrat. Relancer T014 à T016.
 
 ## Phase 6 · Finalisation
 
-- [ ] T019 [P] Documenter dans `README.md` les entrées privées, les droits, la stabilité de la racine, un exemple fictif de table et les limites de la commande sans historique.
+- [ ] T019 [P] Documenter dans `README.md` les entrées privées, la préparation unique du verrou et son usage commun à tous les contrôles, les droits, la stabilité de la racine, un exemple fictif de table et les limites de la commande sans historique.
 - [ ] T020 [P] Exécuter `specs/003-sources/quickstart.md` hors ligne et contrôler les résultats de `tests/run.py` sur Debian et Windows via `.github/workflows/ci.yml`. Signaler toute plateforme non vérifiée.
 
 ## Ordre et parallélisme

@@ -13,7 +13,7 @@ Ajouter deux dossiers locaux existants et initialement vides. Ils doivent être 
 - `MUSIC_SYNC_LIBRARY_DIR` reçoit les fichiers publiés. Seul ce dossier pourra être distribué en 005.
 - `MUSIC_SYNC_STAGING_DIR` reçoit une préparation à la fois. Lui réserver l’accès exclusif du compte de service et l’espace pour la nouvelle copie.
 
-Maintenir un seul auteur et des arborescences stables, monter les originaux en lecture seule. Garder les mêmes volumes et le registre privé `audio.sqlite3` dans `MUSIC_SYNC_STATE_DIR` entre les contrôles. Les bases existantes ne sont pas migrées. Sauvegarder ensemble registre et bibliothèque à l’arrêt. Tester d’abord avec des fichiers autorisés isolés.
+Maintenir un seul auteur et des arborescences stables, monter les originaux en lecture seule. Garder les mêmes volumes et le registre privé `audio.sqlite3` dans `MUSIC_SYNC_STATE_DIR` entre les contrôles. Le registre mémorise l’identité des dossiers de préparation et de publication. Un changement de répertoire ou un journal SQLite non reconnu suspend la reprise. Restaurer les dossiers d’origine et examiner l’état en privé avant toute relance. Un ancien registre sans preuve de rattachement est refusé. Les bases existantes ne sont pas migrées. Sauvegarder ensemble registre et bibliothèque à l’arrêt. Tester d’abord avec des fichiers autorisés isolés.
 
 Depuis la racine du dépôt, effectuer une simulation puis, uniquement pour publier les ajouts, lancer la deuxième commande.
 

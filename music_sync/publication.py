@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from . import sources, sync
 from .config import is_link
+from .state import valid_journal
 
 
 class RegistryError(Exception):
@@ -80,11 +81,14 @@ class Registry:
         self.copies = {}
         self.pending = None
         self.tracking = None
+        folders = None
         for name, value, check in db.execute("SELECT * FROM records"):
             if checksum(name, value) != check:
                 raise RegistryError
             record, = json.loads(value)
-            if name == "tracking":
+            if name == "folders":
+                folders = record
+            elif name == "tracking":
                 record["reference"] = set(record["reference"])
                 record["proposed"] = set(record["proposed"])
                 record["absences"] = {k: tuple(v) for k, v in record["absences"].items()}
@@ -98,7 +102,8 @@ class Registry:
                 self.copies[name] = Copy(**record)
             else:
                 raise RegistryError
-        if (self.tracking is None or (self.copies and not self.tracking.playlist_id)
+        if (folders != [identity(library.stat()), identity(stage.stat())]
+                or self.tracking is None or (self.copies and not self.tracking.playlist_id)
                 or len({c.alias for c in self.copies.values()}) != len(self.copies)):
             raise RegistryError
 
@@ -265,22 +270,22 @@ def registry(env, params):
     path = params.directory / "audio.sqlite3"
     try:
         fresh = not os.path.lexists(path)
-        for suffix in ("-journal", "-wal", "-shm"):
-            extra = path.with_name(path.name + suffix)
-            if os.path.lexists(extra):
-                if fresh or suffix != "-journal":
-                    raise RegistryError
-                sources.checked_path(extra)
-        if fresh:
-            if any(library.iterdir()) or any(stage.iterdir()):
-                raise RegistryError
-            path.touch(mode=0o600, exist_ok=False)
-        else:
-            sources.checked_path(path)
+        if not fresh:
+            info = sources.checked_path(path)
             with path.open("rb") as stream:
                 header = stream.read(72)
             if header[18:20] != b"\x01\x01" or header[68:72] != b"MSAU":
                 raise RegistryError
+        for suffix in ("-journal", "-wal", "-shm"):
+            extra = path.with_name(path.name + suffix)
+            if os.path.lexists(extra):
+                if (fresh or suffix != "-journal"
+                        or not valid_journal(extra, header, info.st_size)):
+                    raise RegistryError
+        if fresh:
+            if any(library.iterdir()) or any(stage.iterdir()):
+                raise RegistryError
+            path.touch(mode=0o600, exist_ok=False)
     except (ValueError, OSError):
         raise RegistryError from None
 
@@ -292,6 +297,7 @@ def registry(env, params):
                 db.execute("PRAGMA application_id=0x4D534155")
                 db.execute("PRAGMA user_version=1")
                 db.execute(SCHEMA)
+                save(db, "folders", [identity(library.stat()), identity(stage.stat())])
                 save(db, "tracking", sync.Tracking())
         if (db.execute("PRAGMA user_version").fetchone() != (1,)
                 or db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]

@@ -3,9 +3,29 @@ import os
 from pathlib import Path
 import sqlite3
 import stat
+import struct
 import tempfile
 
 from .config import is_link
+
+
+def valid_journal(path, header, database_size):
+    """Reconnaître un journal de restauration avant que SQLite puisse le supprimer."""
+    info = path.lstat()
+    if is_link(info) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        return False
+    with path.open("rb") as stream:
+        journal = stream.read(28)
+    if len(journal) != 28:
+        return False
+    magic, count, pages, sector, size = struct.unpack(">8sI4xIII", journal)
+    page_size = int.from_bytes(header[16:18], "big")
+    records = 1 if count == 0xFFFFFFFF else max(1, count)
+    return (magic in (bytes(8), bytes.fromhex("d9d505f920a163d7"))
+            and size == (65536 if page_size == 1 else page_size)
+            and 512 <= sector <= 65536 and sector.bit_count() == 1
+            and 0 < pages * size <= database_size
+            and info.st_size >= sector + (size + 8) * records)
 
 
 def validate(path):

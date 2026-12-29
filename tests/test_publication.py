@@ -221,3 +221,46 @@ class Publish(Library):
         with self.assertRaises(publication.RegistryError), self.registry():
             self.fail()
         self.assertTrue(temp.exists())
+
+
+    def test_foreign_journal_preserved(self):
+        journal = self.state / "audio.sqlite3-journal"
+        for content in (b"foreign", bytes(1024)):
+            journal.write_bytes(content)
+            with self.assertRaises(publication.RegistryError), self.registry():
+                self.fail()
+            self.assertEqual(journal.read_bytes(), content)
+
+    def test_transaction_interrupted(self):
+        import subprocess
+        import sys
+        script = """
+import os, sqlite3, sys
+db = sqlite3.connect(sys.argv[1])
+db.execute('PRAGMA cache_size=1')
+db.execute("UPDATE records SET value=zeroblob(100000) WHERE name='tracking'")
+os._exit(7)
+"""
+        result = subprocess.run([sys.executable, "-B", "-c", script,
+                                 str(self.state / "audio.sqlite3")],
+                                capture_output=True, timeout=15)
+        self.assertEqual(result.returncode, 7)
+        self.assertTrue((self.state / "audio.sqlite3-journal").is_file())
+        with self.registry() as store:
+            self.assertEqual(store.tracking.playlist_id, key("P_1", "p"))
+
+    def test_changed_folders_preserve_pending(self):
+        with self.registry() as store, patch("os.link", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                self.publish(store)
+        temp = next(self.stage.iterdir())
+        for variable in ("MUSIC_SYNC_STAGING_DIR", "MUSIC_SYNC_LIBRARY_DIR"):
+            other = self.root.parent / variable
+            other.mkdir()
+            with patch.dict(self.env, {variable: str(other)}):
+                with self.assertRaises(publication.RegistryError), self.registry():
+                    self.fail()
+            self.assertEqual(temp.read_bytes(), b"first")
+        with self.registry() as store:
+            self.assertIsNone(store.pending)
+        self.assertFalse(temp.exists())

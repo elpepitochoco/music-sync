@@ -94,3 +94,19 @@ class RealAudio(Library):
             self.assertEqual(convert.call_count, 2)
             self.assertEqual(audio.probe(path)["format"]["tags"]["title"], "Changed (Remix)")
             self.assertFalse(list(self.stage.iterdir()))
+
+
+    def test_local_uri_does_not_reach_library(self):
+        source = self.root / "a.wav"
+        signal(source, "-metadata", "title=file:/private/fixture-title-004",
+               "-metadata", "artist=file:fixture-artist-004")
+        before = audio.probe(source)["format"]["tags"]
+        self.assertEqual(before["title"], "file:/private/fixture-title-004")
+        self.assertEqual(before["artist"], "file:fixture-artist-004")
+        self.assertEqual(audio.main(self.env, [], Transport(page("clip_A"))), 0)
+        path = next(self.library.iterdir())
+        result = audio.probe(path)
+        self.assertEqual(result["format"]["tags"]["title"], "same")
+        self.assertNotIn("artist", result["format"]["tags"])
+        for marker in ("fixture-title-004", "fixture-artist-004"):
+            self.assertNotIn(marker, str(result) + path.name)

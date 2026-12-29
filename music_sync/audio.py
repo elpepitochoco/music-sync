@@ -70,18 +70,30 @@ def duration(stream):
     return seconds
 
 
-def inspect_audio(path):
+def media_info(path):
     data = probe(path)
+    if (not isinstance(data, dict) or not isinstance(data.get("streams"), list)
+            or not isinstance(data.get("format"), dict)
+            or not isinstance(data["format"].get("format_name"), str)):
+        raise MediaError("validation")
+    for item in [data["format"], *data["streams"]]:
+        if not isinstance(item, dict) or not isinstance(item.get("tags", {}), dict):
+            raise MediaError("validation")
+    return data["streams"], data["format"]
+
+
+def inspect_audio(path):
+    streams, fmt = media_info(path)
     try:
-        stream = next(s for s in data["streams"] if s["codec_type"] == "audio")
-        fmt = data["format"]
+        stream = next(s for s in streams if s["codec_type"] == "audio")
         container = fmt["format_name"].split(",")[0]
         codec = stream["codec_name"]
         if not ((container == "wav" and codec.startswith("pcm_"))
                 or (container == "mov" and codec == "aac")
                 or container == codec in ("mp3", "flac")):
             raise MediaError("unsupported")
-        if stream.get("codec_tag_string") == "enca" or int(stream["channels"]) < 1:
+        if (stream.get("codec_tag_string") == "enca"
+                or type(stream["channels"]) is not int or stream["channels"] < 1):
             raise MediaError("unsupported")
         duration(stream)
         return stream, fmt
@@ -104,9 +116,7 @@ def convert(source, target, media, tags):
     for field, value in tags.items():
         options += ["-metadata", f"{field}={value}"]
     tool("ffmpeg", source, [*options, "-f", "ipod", str(target)], reason="encode")
-    data = probe(target)
-    tracks = data.get("streams", [])
-    fmt = data.get("format", {})
+    tracks, fmt = media_info(target)
     actual = fmt.get("tags", {})
     allowed = {"major_brand", "minor_version", "compatible_brands", "encoder"} | tags.keys()
     stream_tags = {"language": "und", "handler_name": "SoundHandler",
@@ -128,9 +138,14 @@ PROMO = re.compile(r"\s*(?:\[official (?:music video|video|audio)\]|"
                    r"\(official (?:music video|video|audio)\))$", re.I)
 
 
+PRIVATE_LOCATION = re.compile(
+    r"(?i)(?:file:|[a-z][a-z0-9+.-]*://|www\.|\\|(?:^|[\s(\[{=:])(?:/|~/|\.{1,2}/|[a-z]:/))"
+)
+
+
 def private_value(value, private):
     return (any(secret and secret in value for secret in private)
-            or re.search(r"(?i)(?:[a-z][a-z0-9+.-]*://|www\.|\\|(?:^|\s)(?:/|~/|[a-z]:/))", value))
+            or PRIVATE_LOCATION.search(value))
 
 
 def metadata(media, titles, private):

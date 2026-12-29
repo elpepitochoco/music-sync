@@ -62,3 +62,11 @@ Recette avec registre fictif et copie existante. Seule la révision ciblée peut
 T001 et T002 préparent la référence. T003 et T004 peuvent avancer ensemble. T005 vérifie le passage sous verrou avec un suivi fourni. T006 prépare sa persistance et T012 vérifie les séquences de T003 entre commandes. US1 donne une première copie vérifiée en environnement isolé. US2 complète les informations musicales. US3 s’appuie sur l’identité publiée et la préparation validée. Ne pas mettre en service avant les protections de reprise.
 
 Exemples de travaux parallèles dans des fichiers distincts — US1 T007 avec T008, US2 T013 avec T014 et T015, US3 T018 avec T019. T023 et T024 suivent T022. La recette humaine T025 suit les contrôles automatisés et reste indépendante de la mise en place de 005.
+
+## Phase 7: Convergence
+
+- [X] T026 CRITICAL · F1 — Constitution III, FR-006, SC-005 (contradicts). Dans `music_sync/publication.py`, contrôler les fichiers annexes du registre avant ouverture SQLite. Dans `tests/test_publication.py`, préserver un faux journal et vérifier la reprise avec un vrai journal de transaction interrompue.
+- [X] T027 CRITICAL · F2 — Constitution V, FR-008, T020 (contradicts). Lier le registre aux répertoires de publication et de préparation dans `music_sync/publication.py`. Tester dans `tests/test_publication.py` le changement de chaque répertoire en cours de reprise et la relance avec les bons dossiers. Documenter le refus dans `README.md`.
+- [X] T028 CRITICAL · F3 — Constitution IV, FR-005, T017 (contradicts). Filtrer les références locales et chemins privés dans `music_sync/audio.py`. Vérifier le repli du titre et des étiquettes dans `tests/test_audio.py` et dans les fichiers réels de `tests/audio_debian.py`.
+- [X] T029 F4 — FR-003, FR-009, T008 (partial). Dans `music_sync/audio.py`, traiter les structures de sonde incohérentes comme une erreur locale. Vérifier dans `tests/test_audio.py` la poursuite du lot et l’absence de diagnostics bruts.
+- [X] T030 F5 — FR-007, T019 (missing). Dans `tests/test_audio.py`, simuler une demande pour une copie gérée hors sélection acceptée. Vérifier le refus sans traitement des autres ajouts ni modification du fichier ou de sa révision.

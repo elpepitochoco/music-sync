@@ -143,3 +143,45 @@ class Audio(Library):
             self.assertIn("unsafe", self.cli()[1])
             convert.assert_not_called()
         self.assertFalse(list(self.library.iterdir()))
+
+
+    def test_private_paths_are_not_tags(self):
+        for text in ("file:/private/song", "FILE:relative.mp3", "Track (/home/test/file)",
+                     "see ../folder/title", "file:\x00/private"):
+            tags = audio.metadata(({"tags": {"album": text, "artist": text}}, {}),
+                                  [text, "Fallback"], set())
+            self.assertEqual(tags, {"title": "Fallback"})
+
+    def test_incoherent_probe_is_local(self):
+        for name in ("a.wav", "b.wav"):
+            (self.root / name).touch()
+        bad = {"streams": [{"codec_type": "audio", "codec_name": "pcm_s16le",
+                            "channels": 1, "duration": "1", "tags": ["private-key"]}],
+               "format": {"format_name": "wav"}}
+        good = {"streams": [dict(bad["streams"][0], tags={})], "format": bad["format"]}
+        with patch("shutil.which", return_value="tool"), patch.object(
+                audio, "probe", side_effect=[bad, good]), patch.object(
+                audio, "convert", side_effect=lambda src, dst, *_: dst.write_bytes(b"valid")):
+            code, text = self.cli(data=page("clip_A", "clip_B"))
+            self.assertEqual(code, 1)
+            self.assertIn("failed=1", text)
+            self.assertIn("published=1", text)
+
+    def test_outside_selection_replacement(self):
+        for name in ("a.wav", "b.wav", "c.wav"):
+            (self.root / name).touch()
+        with patch("shutil.which", return_value="tool"), patch.object(
+                audio, "inspect_audio", return_value=({}, {})), patch.object(
+                audio, "convert", side_effect=lambda src, dst, *_: dst.write_bytes(b"valid")) as convert:
+            self.assertEqual(self.cli(data=page("clip_A", "clip_B"))[0], 0)
+            with self.registry() as store:
+                before = store.copies.copy()
+            convert.reset_mock()
+            code, text = self.cli("--replace", before[self.video].alias, "1",
+                                  data=page("clip_B", "clip_C"))
+            self.assertEqual(code, 1)
+            self.assertIn("not_selected", text)
+            convert.assert_not_called()
+            with self.registry() as store:
+                self.assertEqual(store.copies, before)
+                self.assertEqual(set(store.inventory().values()), {"managed"})

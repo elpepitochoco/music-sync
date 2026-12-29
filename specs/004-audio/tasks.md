@@ -48,8 +48,14 @@ Recette avec registre fictif et copie existante. Seule la révision ciblée peut
 ## Phase 6 · Finalisation
 
 - [X] T023 [P] Documenter dans `README.md` les outils, les répertoires, les permissions, les commandes, les motifs, la reprise et la séparation entre simulation et publication.
-- [ ] T024 [P] Exécuter la partie automatisée de `specs/004-audio/quickstart.md` deux fois par plateforme via `tests/run.py` puis contrôler les jobs de `.github/workflows/ci.yml`. Signaler toute preuve manquante.
-- [ ] T025 Consigner dans `specs/004-audio/quickstart.md` la recette humaine de SC-002 sur les deux appareils ou son statut en attente. Seules les quatre lectures effectives et l’observation des champs du lecteur permettent de confirmer la compatibilité.
+- [X] T024 [P] Exécuter la partie automatisée de `specs/004-audio/quickstart.md` deux fois par plateforme via `tests/run.py` puis contrôler les jobs de `.github/workflows/ci.yml`. Signaler toute preuve manquante.
+- [X] T025 Consigner dans `specs/004-audio/quickstart.md` la recette humaine de SC-002 sur les deux appareils ou son statut en attente. Seules les quatre lectures effectives et l’observation des champs du lecteur permettent de confirmer la compatibilité.
+
+## Preuves de réalisation
+
+- T001 — 73 tests réussis sur chaque plateforme avant modification.
+- T024 — deux passages locaux réussis avec Python 3.11.16. La [CI du code de la PR nº 5](https://github.com/elpepitochoco/music-sync/actions/runs/52526579683) confirme 98 tests sur Windows et 103 sur Debian Bookworm, dont cinq essais serveur avec FFmpeg et ffprobe 5.1.9. Aucun échec.
+- T025 — le [statut de recette](quickstart.md#recette-privée-sur-appareils) est consigné. Les quatre lectures réelles de SC-002 restent en attente. Aucun fichier personnel ni accès à la playlist réelle pendant la validation automatisée.
 
 ## Dépendances et livraison
 

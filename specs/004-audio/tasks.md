@@ -9,39 +9,39 @@ Suivre le [plan](plan.md), le [modèle](data-model.md) et le [contrat](contracts
 
 ## Phase 2 · Fondations communes
 
-- [ ] T003 [P] Dans `tests/test_sources.py`, prouver qu’un appelant peut conserver le verrou de 003 jusqu’à la fin du traitement, sans deuxième lecture ni écriture de la simulation. Couvrir les sélections incomplètes, vides, massives et étrangères.
+- [ ] T003 [P] Dans `tests/test_sources.py`, prouver qu’un appelant peut conserver le verrou de 003 jusqu’à la fin du traitement, sans deuxième lecture ni écriture de la simulation. Couvrir les sélections incomplètes, vides, massives et étrangères. Enchaîner deux commandes avec une référence incluant une vidéo sans source et simuler l’échec de sauvegarde du suivi.
 - [ ] T004 [P] Dans `tests/test_publication.py`, tester les répertoires imbriqués, les liens, les volumes différents, l’état inconnu et la bibliothèque préexistante sans preuve de propriété.
-- [ ] T005 Extraire dans `music_sync/sources.py` la partie commune sous verrou en préservant `sources.check` et les décisions de `music_sync/sync.py`. Fournir l’identité, la position et la résolution selon `data-model.md` pour `Candidate.video_key`, `Candidate.position` et `Candidate.relative_path`. Vérifier T003.
-- [ ] T006 Créer dans `music_sync/publication.py` les contrôles de répertoires privés, le registre versionné et l’inventaire prudent selon `data-model.md` pour `Copy.identity`, `Copy.alias`, `Copy.filename`, `Copy.digest` et `Copy.revision`. Refuser toute réparation implicite. Vérifier T004.
+- [ ] T005 Extraire dans `music_sync/sources.py` la partie commune sous verrou en préservant `sources.check` et les décisions de `music_sync/sync.py`. Fournir l’identité, la position et la résolution selon `data-model.md` pour `Candidate.video_key`, `Candidate.position` et `Candidate.relative_path`. Vérifier le volet sous verrou de T003.
+- [ ] T006 Créer dans `music_sync/publication.py` les contrôles de répertoires privés, le registre versionné et l’inventaire prudent selon `data-model.md` pour `Copy.identity`, `Copy.alias`, `Copy.filename`, `Copy.digest`, `Copy.file_id`, `Copy.inputs`, `Copy.revision` et `Selection.tracking`. Refuser toute réparation implicite. Vérifier T004.
 
 ## Phase 3 · US1 · Écouter une copie vérifiée (P1)
 
 Livraison minimale sur bibliothèque d’essai vide. Deux résultats valides sur trois, paquets AAC préservés et défaut isolé. FR-001 à FR-003, FR-006, FR-009, SC-001, SC-002 et SC-006.
 
 - [ ] T007 [P] Dans `tests/audio_debian.py`, comparer les paquets AAC avant et après copie, convertir les formats admis et contrôler la piste unique, le décodage complet, la durée et les originaux. Placer un média corrompu en premier.
-- [ ] T008 [P] Dans `tests/test_audio.py`, simuler outil absent, délai, entrée non autorisée, piste manquante, source remplacée par un lien, réponse incohérente, erreurs privées et interruption. Vérifier les arguments, l’environnement et les sorties.
+- [ ] T008 [P] Dans `tests/test_audio.py`, simuler outil absent, délai, entrée non autorisée, piste manquante, source remplacée par un lien, réponse incohérente, erreurs privées et interruption. Vérifier les arguments, l’environnement, l’arrêt effectif des processus et les sorties. Injecter une valeur privée témoin dans chaque famille d’erreur de SC-006.
 - [ ] T009 Dans `music_sync/audio.py`, revalider la source et exécuter les outils avec les restrictions du contrat. Choisir la piste, préparer le M4A privé et vérifier son intégrité selon `data-model.md` pour `Media.mode` et `Media.duration`.
-- [ ] T010 Dans `tests/test_publication.py`, couvrir la première publication, une collision tardive, un échec avant exposition et la récupération après création interrompue entre les deux liens.
-- [ ] T011 Dans `music_sync/publication.py`, réserver une cible avec libellé neutre par défaut et publier sans écrasement. Enregistrer et rapprocher l’intention selon `data-model.md` pour `Pending.identity`, `Pending.temporary` et `Pending.digest`. Vérifier T010.
-- [ ] T012 Dans `music_sync/audio.py`, relier la commande d’ajout à la sélection acceptée, au traitement séquentiel et au registre sous verrou commun. Filtrer les bilans et codes selon `data-model.md` pour `Outcome.status` et `Outcome.reason`. Exécuter T007 et T008.
+- [ ] T010 Dans `tests/test_publication.py`, couvrir la première publication, une collision tardive, un échec avant exposition et la récupération après création interrompue entre les deux liens. Provoquer une interruption pendant la préparation, une cible étrangère de contenu identique et un temporaire inconnu.
+- [ ] T011 Dans `music_sync/publication.py`, réserver une cible avec libellé neutre par défaut et publier sans écrasement. Enregistrer et rapprocher l’intention selon `data-model.md` pour `Pending.identity`, `Pending.operation`, `Pending.temporary`, `Pending.file_id`, `Pending.inputs` et `Pending.digest`. Vérifier T010.
+- [ ] T012 Dans `music_sync/audio.py`, relier la commande d’ajout à la sélection acceptée, au traitement séquentiel et au registre sous verrou commun. Charger puis enregistrer le suivi de 002 selon `data-model.md` pour `Selection.tracking` avant toute préparation, y compris lors des lectures refusées. Filtrer les bilans et codes selon `data-model.md` pour `Outcome.status` et `Outcome.reason`. Exécuter T007 et T008.
 
 ## Phase 4 · US2 · Retrouver les titres (P2)
 
 Recette indépendante sur candidats fictifs et conteneurs temporaires. Vérifier les trois priorités, les versions et deux homonymes. FR-004, FR-005, SC-003 et SC-006.
 
 - [ ] T013 [P] Dans `tests/test_playlist.py`, couvrir les titres absents, invalides, indisponibles, corrigés et dupliqués sans altération de l’identité ni des décomptes.
-- [ ] T014 [P] Dans `tests/test_audio.py`, vérifier les priorités, les suffixes fermés, Live et Remix, les artistes inconnus, les accents, caractères interdits, noms réservés, titres longs et collisions de casse.
-- [ ] T015 [P] Dans `tests/audio_debian.py`, relire les champs des fichiers publiés et prouver l’absence de commentaire privé, image ou vidéo, la conservation de l’AAC et la distinction des homonymes.
+- [ ] T014 [P] Dans `tests/test_audio.py`, vérifier les priorités, les suffixes fermés, Live et Remix, les artistes inconnus, les valeurs locales invalides suivies d’une valeur valide du conteneur, les données privées injectées dans les champs autorisés, les accents, caractères interdits, noms réservés, titres longs et collisions de casse.
+- [ ] T015 [P] Dans `tests/audio_debian.py`, relire les champs des fichiers publiés et prouver l’absence de valeur privée témoin dans les étiquettes et noms, de commentaire privé, image ou vidéo, la conservation de l’AAC et la distinction des homonymes.
 - [ ] T016 Dans `music_sync/playlist.py` et `music_sync/sources.py`, transmettre en mémoire le titre disponible selon `data-model.md` pour `Candidate.fallback_title`. Conserver les sorties publiques de 003 et relancer T013.
-- [ ] T017 Dans `music_sync/audio.py`, nettoyer et écrire les seuls champs admis selon `data-model.md` pour `Tags.title`, `Tags.artist` et `Tags.album`. Construire le nom initial avec `music_sync/publication.py` selon `data-model.md` pour `Copy.alias` et `Copy.filename`. Relancer T014 et T015.
+- [ ] T017 Dans `music_sync/audio.py`, filtrer les valeurs privées avant et après nettoyage et écrire les seuls champs admis selon `data-model.md` pour `Tags.title`, `Tags.artist` et `Tags.album`. Construire le nom initial avec `music_sync/publication.py` selon `data-model.md` pour `Copy.alias` et `Copy.filename`. Relancer T014 et T015.
 
 ## Phase 5 · US3 · Reprise et remplacement (P3)
 
 Recette avec registre fictif et copie existante. Seule la révision ciblée peut changer. FR-006 à FR-009, SC-004 à SC-006.
 
-- [ ] T018 [P] Dans `tests/test_publication.py`, injecter les interruptions avant et après remplacement, une panne de registre, le manque d’espace, les liens, les modifications externes et les cibles étrangères. Vérifier empreintes et absence de doublons à la reprise.
-- [ ] T019 [P] Dans `tests/test_audio.py`, simuler deux contrôles simultanés, un changement de source sans accord, un remplacement explicite, un rejeu, une demande périmée ou hors sélection et un réajout sans copie. Compter les appels aux outils et les écritures.
-- [ ] T020 Dans `music_sync/publication.py`, rapprocher ancien et nouveau contenu, finaliser une seule fois les publications interrompues et limiter le nettoyage aux préparations reconnues. Vérifier l’empreinte au dernier moment et remplacer atomiquement selon `data-model.md` pour `Copy.digest`, `Copy.revision` et `Replacement.target`. Relancer T018.
+- [ ] T018 [P] Dans `tests/test_publication.py`, injecter les interruptions avant et après remplacement, une panne de registre, le manque d’espace, les liens, les modifications externes et les cibles étrangères. Vérifier empreintes et absence de doublons à la reprise. Distinguer une création interrompue avec historique d’un remplacement interrompu. Interrompre les deux cas de résultat inchangé de part et d’autre de la confirmation de révision.
+- [ ] T019 [P] Dans `tests/test_audio.py`, simuler deux contrôles simultanés, un changement de source sans accord, un remplacement explicite, un rejeu, des entrées identiques, un résultat identique malgré un changement d’entrée, une demande périmée ou hors sélection et un réajout sans copie. Compter les appels aux outils et les écritures.
+- [ ] T020 Dans `music_sync/publication.py`, rapprocher ancien et nouveau contenu, finaliser une seule fois les publications interrompues et limiter le nettoyage aux préparations reconnues. Vérifier l’identité physique et l’empreinte au dernier moment, remplacer atomiquement ou consommer la demande sans réécriture selon `data-model.md` pour `Pending.operation`, `Copy.file_id`, `Copy.inputs`, `Copy.digest`, `Copy.revision` et `Replacement.target`. Relancer T018.
 - [ ] T021 Dans `music_sync/audio.py`, traiter la demande unique selon `data-model.md` pour `Replacement.target`, y compris pour une copie conservée par 002. Refuser les cibles protégées, maintenir le parcours ordinaire sans reconversion et relancer T019.
 - [ ] T022 Dans `tests/audio_debian.py`, exécuter la commande sur une sélection fictive avec outils réels, rejouer à état identique et après changement de source, remplacer une copie puis vérifier qu’une ancienne demande ne modifie aucun fichier.
 
@@ -53,6 +53,6 @@ Recette avec registre fictif et copie existante. Seule la révision ciblée peut
 
 ## Dépendances et livraison
 
-T001 et T002 préparent la référence. T003 et T004 peuvent avancer ensemble, puis T005 et T006 précèdent les parcours. US1 donne une première copie vérifiée en environnement isolé. US2 complète les informations musicales. US3 s’appuie sur l’identité publiée et la préparation validée. Ne pas mettre en service avant les protections de reprise.
+T001 et T002 préparent la référence. T003 et T004 peuvent avancer ensemble. T005 vérifie le passage sous verrou avec un suivi fourni. T006 prépare sa persistance et T012 vérifie les séquences de T003 entre commandes. US1 donne une première copie vérifiée en environnement isolé. US2 complète les informations musicales. US3 s’appuie sur l’identité publiée et la préparation validée. Ne pas mettre en service avant les protections de reprise.
 
 Exemples de travaux parallèles dans des fichiers distincts — US1 T007 avec T008, US2 T013 avec T014 et T015, US3 T018 avec T019. T023 et T024 suivent T022. La recette humaine T025 suit les contrôles automatisés et reste indépendante de la mise en place de 005.

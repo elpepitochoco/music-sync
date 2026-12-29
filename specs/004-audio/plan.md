@@ -11,7 +11,7 @@ Transformer les ajouts autorisés en M4A vérifiés et les publier sous le verro
 - Commande Python 3.11.16 sur serveur Debian Bookworm. Bibliothèque standard pour les processus, les chemins, les empreintes et SQLite. Windows sert aux vérifications portables. Android et Windows sont les cibles d’écoute.
 - Dépendance système unique pour le multimédia, le paquet FFmpeg incluant ffprobe. La bibliothèque standard ne sait pas produire et contrôler les formats retenus. Éviter les liaisons natives supplémentaires. Prévoir les mises à jour de sécurité et relever les versions dans la CI. Voir les [alternatives](research.md).
 - Une playlist, traitement séquentiel, un temporaire audio à la fois hors partage. Espace libre nécessaire pour préparer une copie en conservant la précédente. Zéro encodage pour une copie compatible ou déjà publiée sans demande.
-- Registre privé versionné séparé des bases de 001 et 002. Un seul auteur, dossiers stables sans liens, même système de fichiers pour la préparation et la bibliothèque. Aucune suppression de musique.
+- Registre privé versionné séparé des bases de 001 et 002. Conserver dans ce registre le suivi minimal de 002 entre commandes audio, distinct des simulations. Un seul auteur, dossiers stables sans liens, même système de fichiers pour la préparation et la bibliothèque. Aucune suppression de musique.
 - Tests `unittest` via `python -B tests/run.py`, sans accès distant pendant les essais. Sur Debian, FFmpeg et ffprobe réels obligatoires. Sur Windows, suite portable et doublures du serveur. La [recette matérielle](quickstart.md) est distincte.
 
 ## Constitution avant et après conception
@@ -38,7 +38,7 @@ Aucune dérogation prévue. Cette revue de conception ne valide aucune exécutio
 | --- | --- |
 | `music_sync/playlist.py`, `music_sync/sources.py` | Titre de secours, positions, extraction du contrôle sous verrou, validation des sources |
 | `music_sync/audio.py` | Commande, préparation, classement, validation et bilan |
-| `music_sync/publication.py` | Registre privé, propriété des cibles, publication et réconciliation |
+| `music_sync/publication.py` | Registre privé, suivi de sélection, propriété des cibles, publication et réconciliation |
 | `music_sync/config.py`, `music_sync/sync.py` | Réutiliser la configuration et les décisions sans modifier les règles de retrait |
 | `tests/test_audio.py`, `tests/test_publication.py`, `tests/test_sources.py`, `tests/test_playlist.py` | Cas portables, erreurs et non-régression |
 | `tests/audio_debian.py`, `tests/run.py`, `.github/workflows/ci.yml` | Charger explicitement l’intégration serveur sous Debian, échouer si les outils manquent, garder le rapport filtré |
@@ -46,4 +46,4 @@ Aucune dérogation prévue. Cette revue de conception ne valide aucune exécutio
 
 ## Limites de complexité
 
-Le registre résout l’écart entre transaction SQLite et publication sur disque. Un simple contrôle d’existence ne suffit pas pour autoriser un remplacement. Aucun planificateur, service réseau supplémentaire, récupération d’illustration ou réglage automatique du niveau. Le lot 005 montera les répertoires, distribuera uniquement les résultats validés et reprendra les codes de sortie.
+Le dossier de préparation et la bibliothèque doivent aussi permettre les liens physiques et fournir des identités de fichiers stables. En cas de doute sur ces propriétés, refuser la publication. Le registre résout l’écart entre transaction SQLite et publication sur disque. Un simple contrôle d’existence ne suffit pas pour autoriser un remplacement. Aucun planificateur, service réseau supplémentaire, récupération d’illustration ou réglage automatique du niveau. Le lot 005 montera les répertoires, distribuera uniquement les résultats validés et reprendra les codes de sortie.

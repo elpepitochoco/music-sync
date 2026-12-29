@@ -64,7 +64,7 @@ Sans sélection fiable, aucun ajout ni remplacement. Une source disparue entre c
 - **SC-001** Sur trois sources dont une corrompue, obtenir exactement deux M4A valides et un échec motivé. Les données audio de l’AAC compatible et les trois originaux restent identiques.
 - **SC-002** Lire les deux fichiers de recette hors ligne sur les deux appareils, soit quatre lectures réussies, avec durée positive et son audible pour les signaux audibles.
 - **SC-003** Obtenir les trois niveaux de priorité du titre, préserver les deux mentions de version d’US2 et distinguer deux homonymes sans doublon supplémentaire.
-- **SC-004** Au deuxième passage et après changement de source sans accord, zéro conversion et zéro écriture sur les copies valides. Une demande valide change uniquement la copie ciblée. Son rejeu ne produit aucun nouveau changement.
+- **SC-004** Au deuxième passage et après changement de source sans accord, zéro conversion et zéro écriture sur les copies valides. Une demande valide pour un résultat différent change uniquement la copie ciblée. Si les entrées sont identiques, aucune conversion ni réécriture du fichier. Si le résultat est identique, aucune réécriture du fichier. Dans tous les cas de succès, la demande est consommée et son rejeu ne produit aucun nouveau changement.
 - **SC-005** Pour chaque panne d’US3, aucune copie partielle visible, aucun original ou fichier étranger altéré et au plus une copie gérée par vidéo après reprise. Un réajout sans copie permet un nouvel import.
 - **SC-006** En simulation, aucune modification durable. Pour chaque famille d’erreur, zéro valeur privée témoin dans les sorties et les journaux.
 

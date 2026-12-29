@@ -2,7 +2,24 @@
 
 Projet de synchronisation d’une bibliothèque musicale entre un serveur Debian, des PC Windows et un téléphone Android pour une écoute hors ligne.
 
-**État du projet — Socle 001.** Le module local nécessite Python 3.11 avec SQLite. La synchronisation musicale et le déploiement restent à développer.
+**État du projet — Simulation 002.** Le prototype compare des relevés fictifs hors ligne. Il ne consulte aucune playlist réelle et ne lit, ne crée ni ne supprime de musique. Le déploiement reste à développer.
+
+## Simuler la synchronisation
+
+Depuis la racine du dépôt avec Python 3.11, sans compte, configuration ni initialisation préalable, lancer
+
+```text
+python -B -m music_sync.simulate
+```
+
+Le premier scénario regroupe les trois occurrences A, A, B en deux titres et montre
+comment B passe de l’attente à l’ajout. Le second bloque quatre pertes sur cinq.
+Un accord fictif ciblé puis une relecture concordante à 1 800 secondes produisent
+quatre propositions de retrait. La démonstration ne modifie aucun fichier.
+
+Les scénarios sont fixes et utilisent l’intervalle par défaut. La simulation reste en
+mémoire. Seuls les essais de reprise enregistrent des cycles dans une base de recette
+temporaire distincte de `state.sqlite3`. Voir la [recette 002](specs/002-synchronisation/quickstart.md).
 
 ## Préparer le socle hors ligne
 

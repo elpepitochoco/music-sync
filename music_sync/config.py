@@ -24,8 +24,12 @@ def settings(env):
     except OSError:
         raise ValueError("directory") from None
 
+    return directory, interval_seconds(env)
+
+
+def interval_seconds(env):
     value = env.get("MUSIC_SYNC_INTERVAL_SECONDS", "1800")
     interval = value.lstrip("0")
     if not interval.isascii() or not interval.isdecimal():
         raise ValueError("interval")
-    return directory, interval
+    return interval

@@ -11,6 +11,8 @@ token*.json
 *.pem
 
 # Bibliothèque, état du service et synchronisation
+sources.lock
+mapping.csv
 /data/
 /music/
 /inbox/

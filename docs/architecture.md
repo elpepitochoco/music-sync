@@ -1,6 +1,6 @@
 # Architecture technique proposée · V1
 
-Ce document décrit la cible d’implémentation. Les [règles de retrait de 002](../specs/002-synchronisation/spec.md) sont validées pour la simulation. Le mode d’accès à la playlist reste à choisir.
+Ce document décrit la cible d’implémentation. Les [règles de retrait de 002](../specs/002-synchronisation/spec.md) sont validées pour la simulation. Les [choix de 003](../specs/003-sources/spec.md) fixent l’accès à la playlist et aux originaux.
 
 ## Décision de conception
 
@@ -33,14 +33,14 @@ Le serveur conserve la totalité des M4A. Prévoir sur chaque appareil l’espac
 
 ## Lecture de la sélection
 
-- Proposer une playlist **non répertoriée** avec clé API limitée à YouTube Data API v3. Toute personne disposant du lien pourra la consulter. Le changement de visibilité appartient au propriétaire.
-- Si elle reste privée, utiliser OAuth avec le périmètre `youtube.readonly` et conserver les jetons sur le serveur. Une autorisation expirée bloque les retraits.
+- Lire une playlist **non répertoriée** avec clé API limitée à YouTube Data API v3. Toute personne disposant du lien pourra la consulter. Le changement de visibilité appartient au propriétaire.
+- Un refus d’accès bloque les retraits. Aucun changement de visibilité automatique ni recours à OAuth dans 003.
 - Interroger [playlistItems.list](https://developers.google.com/youtube/v3/docs/playlistItems/list) avec les identifiants de vidéos et les informations de titre. Suivre tous les jetons de pagination. Compter les entrées avant dédoublonnage. Rejeter une page manquante, un jeton répété, un identifiant absent ou un total incohérent.
 - Conserver le dernier relevé complet. Relire au démarrage puis toutes les 1 800 secondes par défaut. Une seule exécution à la fois. En cas d’erreur, consigner le motif sans URL ni secret et réessayer avec un délai croissant plafonné à l’intervalle normal.
 
 ## Sources audio et traitement
 
-La liste des vidéos fournit la sélection. L’API ne livre aucun fichier audio. Pour la première recette, associer chaque identifiant de test à un fichier fourni dans un répertoire local en lecture seule. La récupération automatique auprès des créateurs dépendra des sources disponibles et des droits accordés. Évaluer yt-dlp uniquement pour les sources permettant cet usage. Aucun accès aux cookies du navigateur n’est requis pour la recette locale.
+La liste des vidéos fournit la sélection. L’API ne livre aucun fichier audio. Le propriétaire associe les identifiants vidéo aux chemins relatifs des fichiers locaux autorisés au moyen d’une table privée hors dépôt et partage. Lire les originaux sans les renommer. Aucun téléchargement audio ni accès aux cookies dans 003.
 
 1. Rechercher la source par identifiant stable. Une source absente met ce morceau en attente sans bloquer les autres.
 2. Préférer les métadonnées fiables du fichier. Retirer les suffixes promotionnels explicites du titre, préserver les indications de version comme « Live » ou « Remix ». Ne pas assimiler automatiquement la chaîne à l’artiste. Laisser les champs inconnus vides.

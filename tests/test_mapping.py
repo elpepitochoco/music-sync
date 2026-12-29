@@ -52,7 +52,6 @@ class Mapping(unittest.TestCase):
         with patch.object(sources, "check_audio", side_effect=PermissionError()):
             self.assertEqual(self.resolve("A,none")[1][self.a], "unreadable")
 
-
     def test_wait_priorities(self):
         _, issues = self.resolve("A,../bad\nA,missing")
         report = {self.a: "wait_source", self.b: "keep"}
@@ -60,11 +59,40 @@ class Mapping(unittest.TestCase):
         self.assertEqual(sources.waits(positions, report, issues), {1: "ambiguous"})
         self.assertEqual(self.resolve("A,x\nA,x\n,none")[1][self.a], "table_invalid")
 
-
     def test_one_directory_listing_per_control(self):
         import os
-        with patch("music_sync.sources.os.listdir", wraps=os.listdir) as listing:
+        with patch("music_sync.sources.os.scandir", wraps=os.scandir) as listing:
             paths, issues = self.resolve(f'A,"{self.name}"\nB,"{self.name}"')
             self.assertEqual(len(paths), 2)
             self.assertEqual(issues, {})
             listing.assert_called_once_with(self.root)
+
+    def test_long_path_is_local(self):
+        import csv
+        limit = csv.field_size_limit()
+        bad = "B," + "x" * (limit + 1)
+        good = f'A,"{self.name}"'
+        for rows in (good + "\n" + bad, bad + "\n" + good):
+            self.assertEqual(self.resolve(rows), ({self.a: self.name}, {self.b: "unsafe"}))
+            self.assertEqual(csv.field_size_limit(), limit)
+        self.assertEqual(self.resolve(good + '\nB,"' + "x" * (limit + 1))[1][self.a],
+                         "table_invalid")
+        self.assertEqual(csv.field_size_limit(), limit)
+
+    def test_listing_ignores_unrelated_files(self):
+        for i in range(1000):
+            (self.root / str(i)).touch()
+        listings = {}
+        sources.check_audio(self.root, self.name, listings)
+        self.assertEqual(len(listings[self.root]), 1)
+
+    def test_title_and_order_do_not_change_paths(self):
+        from test_playlist import Transport, page, read
+        original = page("A", "B")
+        changed = page("B", "A")
+        changed["items"][0]["snippet"]["title"] = "corrected"
+        for data in (original, changed):
+            reading = read(Transport(data))
+            order = [entry.video_id for entry in reading.entries]
+            self.assertEqual(self.resolve(f'A,"{self.name}"\nB,sub/B.m4a', order),
+                             ({self.a: self.name, self.b: "sub/B.m4a"}, {}))

@@ -25,7 +25,21 @@ def checked_path(path, *, directory=False):
     return info
 
 
-def check_audio(root, name, listings):
+def directory_matches(path, wanted):
+    # Keep only requested spellings, including case mismatches for diagnostics.
+    folded = {name.casefold() for name in wanted}
+    exact, similar = set(), set()
+    with os.scandir(path) as entries:
+        for entry in entries:
+            if entry.name in wanted:
+                exact.add(entry.name)
+            elif entry.name.casefold() in folded:
+                similar.add(entry.name.casefold())
+    similar.update(name.casefold() for name in exact)
+    return {name: name in exact for name in wanted if name.casefold() in similar}
+
+
+def check_audio(root, name, listings, requested=None):
     parts = name.split("/")
     if (any(c in "\\:" or ord(c) < 32 or 127 <= ord(c) <= 159 for c in name)
             or any(p in ("", ".", "..") or PureWindowsPath(p).is_reserved()
@@ -36,12 +50,15 @@ def check_audio(root, name, listings):
     for i, part in enumerate(parts):
         # Even on case-insensitive filesystems, require the exact declared name.
         if path not in listings:
-            listings[path] = set(os.listdir(path))
+            wanted = requested if requested is not None else {part}
+            listings[path] = directory_matches(path, wanted)
         names = listings[path]
         if part not in names:
-            if any(part.casefold() == n.casefold() for n in names):
-                raise ValueError("unsafe")
             raise FileNotFoundError
+        if not names[part]:
+            raise ValueError("unsafe")
+        if requested is not None:
+            requested = requested[part]
         path = path / part
         checked_path(path, directory=i < len(parts) - 1)
     with path.open("rb"):
@@ -51,9 +68,13 @@ def check_audio(root, name, listings):
 def resolve(root, table, selected):
     rows = {}
     selected = set(selected)
+    limit = csv.field_size_limit()
     try:
-        checked_path(table)
+        size = checked_path(table).st_size
         with table.open(encoding="utf-8", newline="") as stream:
+            # Finish parsing even an oversized field to retain CSV row boundaries.
+            if size > limit:
+                csv.field_size_limit(min(size, 2**31 - 1))
             reader = csv.reader(stream, strict=True)
             if next(reader, None) != ["video_id", "relative_path"]:
                 raise ValueError("header")
@@ -62,10 +83,20 @@ def resolve(root, table, selected):
                     raise ValueError("row")
                 video = playlist.key(row[0])
                 if video in selected:
-                    name = row[1] if len(row) == 2 else ""
+                    name = row[1] if len(row) == 2 and len(row[1]) <= limit else ""
                     rows[video] = None if video in rows else name
     except (csv.Error, OSError, ValueError):
         return {}, {v: "table_invalid" for v in selected}
+    finally:
+        csv.field_size_limit(limit)
+
+    # Share path prefixes without retaining unrelated directory entries.
+    requested = {}
+    for name in rows.values():
+        if name:
+            folder = requested
+            for part in name.split("/"):
+                folder = folder.setdefault(part, {})
 
     paths, issues, listings = {}, {}, {}
     for video in selected:
@@ -75,7 +106,7 @@ def resolve(root, table, selected):
             issues[video] = "ambiguous"
         else:
             try:
-                check_audio(root, rows[video], listings)
+                check_audio(root, rows[video], listings, requested)
                 paths[video] = rows[video]
             except FileNotFoundError:
                 issues[video] = "missing"
@@ -161,6 +192,14 @@ def check(env, cycle_id, at, tracking, copies, transport=playlist.request):
 
 
 def main(env, transport=playlist.request):
+    try:
+        return run(env, transport)
+    except KeyboardInterrupt:
+        print("interrupted")
+        return 130
+
+
+def run(env, transport):
     try:
         result = check(env, "probe", int(time.time()), sync.Tracking(), {}, transport)
     except Busy:

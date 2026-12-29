@@ -175,7 +175,6 @@ sources.check(os.environ, 'test', 0, sync.Tracking(), {}, hold)
         self.assertEqual(self.cli(Transport(page("A")))[0], 0)
         self.assertEqual(self.lock.read_bytes(), b"0")
 
-
     def test_only_selected_files_opened(self):
         self.table.write_text(self.header + "A,one\nB,two\nC,three")
         with patch.object(sources, "check_audio", wraps=sources.check_audio) as validate:
@@ -199,3 +198,13 @@ sources.check(os.environ, 'test', 0, sync.Tracking(), {}, hold)
                 code, text = self.cli(Transport(page("A")))
                 self.assertEqual(code, 0)
                 self.assertIn("table_invalid" if unsafe == self.table else "unsafe", text)
+
+    def test_keyboard_interrupt_releases_lock_without_trace(self):
+        def interrupt(*args):
+            raise KeyboardInterrupt("private")
+
+        try:
+            self.assertEqual(self.cli(interrupt), (130, "interrupted\n"))
+        except KeyboardInterrupt:
+            self.fail("uncaught interrupt")
+        self.assertEqual(self.cli(Transport(page("A")))[0], 0)

@@ -43,6 +43,7 @@ Le bilan affiche les décomptes. Une attente indique le rang de la première occ
 
 - Code 0 — lecture complète, attentes possibles. Un ajout proposé signifie que le fichier est lisible. Son contenu audio reste à vérifier.
 - Code 1 — lecture impossible, incomplète ou incohérente, sélection bloquée ou verrou occupé (`busy`). Attendre la fin du contrôle en cours avant de réessayer.
+- Code 130 — contrôle interrompu au clavier (`interrupted`). Le verrou est libéré et le contrôle peut être relancé.
 - Code 2 — vérifier la configuration et le verrou. En cas d’erreur interne, garder les données privées et reproduire avec des entrées fictives.
 
 La commande repart sans historique ni copies déclarées. Une nouvelle exécution peut donc reproposer les mêmes ajouts. La [recette hors ligne](specs/003-sources/quickstart.md) vérifie la reprise avec un état explicitement fourni au moteur.

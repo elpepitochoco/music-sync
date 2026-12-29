@@ -43,9 +43,9 @@ Le serveur conserve la totalité des M4A. Prévoir sur chaque appareil l’espac
 La liste des vidéos fournit la sélection. L’API ne livre aucun fichier audio. Le propriétaire associe les identifiants vidéo aux chemins relatifs des fichiers locaux autorisés au moyen d’une table privée hors dépôt et partage. Lire les originaux sans les renommer. Aucun téléchargement audio ni accès aux cookies dans 003.
 
 1. Rechercher la source par identifiant stable. Une source absente met ce morceau en attente sans bloquer les autres.
-2. Préférer les métadonnées fiables du fichier. Retirer les suffixes promotionnels explicites du titre, préserver les indications de version comme « Live » ou « Remix ». Ne pas assimiler automatiquement la chaîne à l’artiste. Laisser les champs inconnus vides.
-3. Copier le flux AAC compatible sans réencodage, sinon encoder en AAC dans un conteneur M4A. Exclure les flux vidéo. Vérifier codec, durée positive et lisibilité avant publication.
-4. Utiliser un nom compatible Windows incluant l’identifiant stable. Écrire hors du dossier partagé sur le même système de fichiers, puis publier par renommage atomique. Un échec conserve la dernière copie valide.
+2. Préférer les métadonnées fiables du fichier. Si le titre manque, employer celui de la playlist, puis un libellé neutre. Ne jamais reprendre le nom privé de l’original. Retirer les suffixes promotionnels explicites du titre, préserver les indications de version comme « Live » ou « Remix ». Ne pas assimiler automatiquement la chaîne à l’artiste. Laisser les champs inconnus vides.
+3. Conserver le volume d’origine sans correction automatique. Copier le flux AAC compatible sans réencodage, sinon encoder en AAC dans un conteneur M4A. Exclure les flux vidéo. Vérifier codec, durée positive et lisibilité avant publication.
+4. Utiliser un nom compatible Windows incluant un identifiant local stable sans révéler la clé vidéo. Écrire hors du dossier partagé sur le même système de fichiers, puis publier par renommage atomique. Un échec conserve la dernière copie valide. Son remplacement exige une demande explicite et ciblée, même après modification de la source. Voir le [parcours de publication](../specs/004-audio/spec.md).
 
 ## État et reprise
 

@@ -17,6 +17,8 @@ class Deployment(Installation):
         self.assertEqual(sync.count("target:"), 2)
         self.assertIn("target: /published\n        read_only: true", sync)
         self.assertIn("condition: service_healthy", sync)
+        self.assertIn("kill -TERM 1", worker)
+        self.assertIn("check-share", worker)
         self.assertIn("STGUIADDRESS: 127.0.0.1", sync)
         self.assertNotIn("api_key", sync)
         self.assertNotIn("playlist_id", sync)

@@ -69,3 +69,12 @@ Recette indépendante sur 25 titres jetables avec état sauvegardé. Aucun essai
 Phases 1 puis 2 avant les parcours. US1 fournit le service à US2 et US3. Les tests de maintenance de US3 peuvent commencer dès les fondations. La propagation de T029 dépend de T017 et des appareils. T023 précède toute activation de recette. T019 et T029 restent ouverts si le matériel ou les preuves manquent, sans empêcher les tests automatisés.
 
 Exemples de travaux indépendants par parcours · US1 T008 et T009, US2 T014 et T015, US3 T020 et T021. Intégrer successivement les modifications du registre et de la commande commune. Livrer US1 puis US2 en veille avant toute mise en service des retraits.
+
+## Phase 7: Convergence
+
+- [X] T033 CRITICAL Arrêter le producteur et la réplication en cas de défaut d’intégrité détecté au contrôle de santé, distinguer la contention et tester le chemin Compose selon FR-005 et T014 (partial)
+- [X] T034 Empêcher un remplacement suspendu de confirmer une absence dans music_sync/audio.py et couvrir le cas par un test selon FR-010 et T021 (contradicts)
+- [X] T035 Revérifier l’inventaire après une lecture suspendue ou divergente et tester une substitution pendant le relevé selon FR-004 et FR-005 (partial)
+- [X] T036 Compter en simulation les seuls motifs des attentes réelles et tester une copie déjà disponible selon FR-003 (partial)
+- [ ] T037 Consigner sur matériel les preuves de réception, de mobilité et de rétablissement local attendues par T019 et SC-002 à SC-004 (partial)
+- [ ] T038 Consigner avec le propriétaire les preuves de propagation et de récupération sur jeu autorisé attendues par T029 et SC-005 à SC-006 (partial)

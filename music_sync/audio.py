@@ -223,15 +223,19 @@ def process(store, params, transport, replacement=None, *, preview=False, approv
         print(f"reason={reason} losses={len(batch.report.losses)}")
         for action, count in sorted(Counter(batch.report.decisions.values()).items()):
             print(f"{action}={count}")
-        for issue, count in sorted(Counter(batch.issues.values()).items()):
+        waits = (sources.waits(batch.positions, batch.report.decisions, batch.issues)
+                 if batch.report.decisions else {})
+        for issue, count in sorted(Counter(waits.values()).items()):
             print(f"reason={issue} waiting={count}")
         return int(reason != "ok"), reason
     tracking = batch.tracking
-    if replacement and reason == "ok":
+    if replacement and reason in ("ok", "mass", "empty"):
         tracking = replace(prior, challenge=None, absences={
             k: v for k, v in prior.absences.items() if k not in batch.positions})
     elif reason == "ok" and not store.policy.enabled:
         tracking = replace(tracking, reference=tracking.reference | set(copies), proposed=set())
+    if strict and (approval or reason not in ("ok", "approved")):
+        store.check()
     if approval and reason == "ok":
         print("reason=stale")
         return 1, "stale"

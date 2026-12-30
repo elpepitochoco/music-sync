@@ -37,7 +37,7 @@ dc run --rm --no-deps worker preview
 dc run --rm --no-deps worker once
 ```
 
-Contrôler les M4A, leurs noms et les métadonnées avant partage. Le lancement `dc up worker` effectue un cycle immédiat puis des contrôles toutes les 1 800 secondes par défaut. Régler `MUSIC_SYNC_INTERVAL_SECONDS` avec un entier positif. Un seul planificateur par état. Ne pas ajouter de cron. Le contrôle de santé de partage reste négatif tant que le marqueur manque, sans empêcher les cycles du producteur seul.
+Contrôler les M4A, leurs noms et les métadonnées avant partage. Le lancement isolé `dc run --rm --no-deps -e MUSIC_SYNC_STANDALONE=1 worker run` effectue un cycle immédiat puis des contrôles toutes les 1 800 secondes par défaut. Régler `MUSIC_SYNC_INTERVAL_SECONDS` avec un entier positif. Un seul planificateur par état. Ne pas ajouter de cron. Réserver `MUSIC_SYNC_STANDALONE=1` à cette invocation sans réplication. Elle permet les cycles sans marqueur avant la première ouverture.
 
 Les échéances partent du début du dernier cycle réussi, sans rattrapage des échéances dépassées. Les erreurs temporaires déclenchent des délais de 30, 60, 120 secondes et ainsi de suite jusqu’à l’intervalle choisi. Un blocage de sélection attend l’échéance normale. Les codes 0, 1, 2 et 130 correspondent à succès avec attentes possibles, suspension ou échec temporaire, intervention requise et interruption. Voir le [contrat des commandes](../specs/005-distribution/contracts/distribution.md).
 
@@ -63,7 +63,7 @@ dc run --rm --no-deps worker check-share
 dc --profile share up --abort-on-container-exit
 ```
 
-Conserver le processus Compose sous supervision avec arrêt conjoint. Une erreur d’intégrité interrompt le producteur. L’option d’arrêt conjoint arrête alors la réplication. Un état de santé négatif seul ne stoppe pas un service déjà lancé. À la moindre anomalie, arrêter les deux services avec `dc --profile share stop` avant toute intervention, préserver les fichiers inconnus et refaire `check-share` avant réouverture. Aucune surveillance périodique ne peut empêcher la fuite d’un fichier déposé directement par un autre écrivain. Ne jamais donner accès en écriture au dossier publié à un autre processus.
+Conserver le processus Compose sous supervision avec arrêt conjoint. Une erreur d’intégrité interrompt le producteur. L’option d’arrêt conjoint arrête alors la réplication. Le contrôle de santé vérifie le partage toutes les cinq minutes après démarrage. Sur défaut, il demande l’arrêt du planificateur par SIGTERM dans le conteneur du producteur. Un verrou occupé diffère le contrôle sans arrêter le service. Conserver l’espace de processus privé de Docker et le lancement conjoint au premier plan. Un contrôle expiré ou une interruption de Compose exige de vérifier l’arrêt effectif des deux services. À la moindre anomalie, arrêter les deux services avec `dc --profile share stop` avant toute intervention, préserver les fichiers inconnus et refaire `check-share` avant réouverture. Aucune surveillance périodique ne peut empêcher la fuite d’un fichier déposé directement par un autre écrivain. Ne jamais donner accès en écriture au dossier publié à un autre processus.
 
 ## Vérifier les appareils
 

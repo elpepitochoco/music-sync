@@ -3,7 +3,7 @@ from unittest.mock import Mock, patch
 
 from distribution_fixtures import Installation
 from test_playlist import Transport, page
-from music_sync import publication, sync
+from music_sync import audio, publication, sync
 from music_sync.playlist import key
 from music_sync.sync import Inventory, Reading, Session
 from test_sync import reading
@@ -232,3 +232,40 @@ class Managed(Installation):
             self.assertEqual(self.command("enable-removals", "--confirm-checks"), 130)
         with self.registry() as store:
             self.assertFalse(store.policy.enabled)
+
+
+    def test_suspended_replacement_does_not_confirm(self):
+        self.activate()
+        self.assertEqual(self.read(1, "b"), 1)
+        self.clock.now = 121
+        with self.registry() as store:
+            copy = store.copies[self.video]
+            prior = store.tracking.absences
+        with patch("shutil.which", return_value="tool"):
+            self.assertEqual(audio.main(self.env, ["--replace", copy.alias, "1"],
+                                        Transport(page("b"))), 1)
+        with self.registry() as store:
+            self.assertEqual(store.tracking.absences, prior)
+            self.assertIsNone(store.tracking.challenge)
+
+    def test_preview_waits_only_for_missing_copies(self):
+        self.assertEqual(self.command("preview", transport=Transport(page("clip_A", "b", "c"))), 0)
+        self.assertIn("keep=1", self.output)
+        self.assertIn("reason=unmapped waiting=2", self.output)
+        self.assertNotIn("reason=missing", self.output)
+
+    def test_blocked_read_cannot_hide_a_substitution(self):
+        self.activate()
+        def changed(path, headers):
+            self.path.write_bytes(b"foreign")
+            return Transport(page("b"))(path, headers)
+        self.assertEqual(self.command("once", transport=changed), 2)
+        self.assertEqual(self.path.read_bytes(), b"foreign")
+
+
+    def test_preview_changed_playlist_is_blocked(self):
+        self.env["MUSIC_SYNC_PLAYLIST_ID"] = "P_2"
+        other = page("clip_A")
+        other["items"][0]["snippet"]["playlistId"] = "P_2"
+        self.assertEqual(self.command("preview", transport=Transport(other)), 1)
+        self.assertIn("playlist_changed", self.output)

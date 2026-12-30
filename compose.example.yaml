@@ -37,7 +37,15 @@ services:
         read_only: true
         bind: {create_host_path: false}
     healthcheck:
-      test: ["CMD", "python", "-B", "-m", "music_sync.distribution", "check-share"]
+      test:
+        - CMD-SHELL
+        - |
+          python -B -m music_sync.distribution check-share && exit 0
+          status=$$?
+          if [ "$$status" -ne 1 ] && [ -z "$$MUSIC_SYNC_STANDALONE" ] && grep -zFxq run /proc/1/cmdline; then
+            kill -TERM 1
+          fi
+          exit 1
       interval: 5m
       start_interval: 10s
       start_period: 30m

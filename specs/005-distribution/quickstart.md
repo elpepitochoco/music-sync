@@ -30,11 +30,11 @@ Consigner pour chaque critère la date, les versions testées, le nombre de cas 
 
 | Périmètre | Résultat et limites |
 | --- | --- |
-| Suite Windows | Python 3.11.16, SQLite 3.53.1, 132 tests réussis via `python -B tests/run.py`. |
-| Suite Debian Bookworm isolée | Python 3.11.16, SQLite 3.40.1, paquet FFmpeg 7:5.1.9-0+deb12u1. 140 tests réussis avec la même commande, réseau coupé, dont un cycle avec signal synthétique et vérification des droits POSIX. |
-| Distribution | Image du producteur construite. Configuration Compose 5.1.4 validée avec une racine fictive. Initialisation de Syncthing 2.2.0 vérifiée en mémoire sans réseau. Aucun appairage réel. |
+| Suite Windows | Python 3.11.16, SQLite 3.53.1, 136 tests réussis via `python -B tests/run.py`. |
+| Suite Debian Bookworm isolée | Python 3.11.16, SQLite 3.40.1, paquet FFmpeg 7:5.1.9-0+deb12u1. 144 tests réussis avec la même commande, réseau coupé, dont un cycle avec signal synthétique et vérification des droits POSIX. |
+| Distribution | Image du producteur construite. Configuration Compose 5.1.4 validée avec une racine fictive. Initialisation de Syncthing 2.2.0 vérifiée en mémoire sans réseau. Après construction de l’image, `python -B tests/compose_probe.py` vérifie hors réseau la contention et l’arrêt conjoint sur fichier étranger avec un conteneur témoin. Aucun appairage réel. |
 | SC-001 et SC-002 | Échéances et délais simulés, exclusions mutuelles, refus de démarrage, inventaire et simulation sans mutation vérifiés. La confidentialité du transfert effectif reste à vérifier avec les appareils. |
-| SC-003 et SC-004 | T019 ouverte. Aucune conclusion sur la lecture hors réseau, la réception mobile écran éteint ou le rétablissement des écarts sur appareils. |
-| SC-005 et SC-006 | Retraits et reprise sur fichiers jetables, sauvegarde et rattachement après changement d’identité, refus des altérations et interruptions vérifiés localement. T029 ouverte pour la propagation et la récupération avec le propriétaire. Le retour de version sur une installation réelle et la restauration depuis un support indépendant restent à démontrer. |
+| SC-003 et SC-004 | T019 et son suivi T037 restent ouverts. Aucune conclusion sur la lecture hors réseau, la réception mobile écran éteint ou le rétablissement des écarts sur appareils. |
+| SC-005 et SC-006 | Retraits et reprise sur fichiers jetables, sauvegarde et rattachement après changement d’identité, refus des altérations et interruptions vérifiés localement. T029 et son suivi T038 restent ouverts pour la propagation et la récupération avec le propriétaire. Le retour de version sur une installation réelle et la restauration depuis un support indépendant restent à démontrer. |
 
 Les exécutions locales ne constituent ni un résultat de CI distante ni une autorisation d’activer des retraits. Aucun fichier personnel, accès distant ou équipement réel n’est nécessaire aux essais automatisés.

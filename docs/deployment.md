@@ -16,11 +16,28 @@ Définir `PRIVATE_ROOT` dans le shell sur un répertoire absolu privé hors dép
 | `secrets/api_key` et `secrets/playlist_id` | Un fichier régulier par valeur, lisible par le compte de service seul. Ne jamais saisir les valeurs en ligne de commande. |
 | `syncthing` | Configuration et identité de réplication privées, indépendantes du registre. |
 
+Pour une première installation, cet exemple Bash prépare une **nouvelle** racine privée avec Docker sur Debian sans remappage des identifiants. Le premier `mkdir` refuse un chemin déjà présent. Adaptez les droits si votre moteur utilise un autre mappage. N’exécutez pas cette préparation sur une installation existante.
+
+```bash
+export PRIVATE_ROOT="$HOME/music-sync-private"
+(
+  set -eu
+  umask 077
+  mkdir "$PRIVATE_ROOT"
+  cd "$PRIVATE_ROOT"
+  mkdir -p state media/published media/staging sources secrets syncthing
+  printf 0 >state/sources.lock
+  printf 'video_id,relative_path\n' >mapping.csv
+)
+```
+
+Ajoutez vos originaux dans `sources` et complétez `mapping.csv`. Créez `secrets/api_key` et `secrets/playlist_id` avec un éditeur privé. Pour cette arborescence neuve, donnez au compte 10001 l’accès en lecture aux deux fichiers, au CSV et aux originaux. Réservez-lui l’écriture sur `state`, `media` et `syncthing`. Le compte qui lance Docker doit pouvoir parcourir la racine. N’utilisez pas de permissions globales pour contourner une erreur d’accès.
+
 Les [secrets Compose](https://docs.docker.com/compose/how-tos/use-secrets/) sont lus par le producteur sous `/run/secrets`. Ne pas fournir simultanément les variables directes du [mode Python](../README.md). Ne jamais joindre le rendu de Compose, des journaux bruts, la sélection ou un inventaire à un ticket. Conserver les preuves détaillées localement. Un bilan public peut indiquer les versions, compteurs et motifs prédéfinis.
 
 ## Démarrer sans partage
 
-Depuis la racine du projet, en utilisant les paramètres hors dépôt déjà préparés, vérifier la configuration puis construire l’image. Pour une installation entièrement neuve uniquement, exécuter les deux dernières commandes.
+Depuis la racine du projet, dans le shell où `PRIVATE_ROOT` est exporté, vérifier la configuration puis construire l’image. La fonction `dc` ci-dessous est à définir à nouveau dans chaque terminal. Le Dockerfile fixe les versions de Python et de FFmpeg. Si Debian retire la version du paquet, vérifier et tester la nouvelle version avec la suite Debian avant de mettre à jour ce verrou. Pour une installation entièrement neuve uniquement, exécuter les deux dernières commandes.
 
 ```sh
 dc() { docker compose -f compose.example.yaml "$@"; }

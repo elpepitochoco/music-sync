@@ -1,10 +1,31 @@
 # music-sync
 
-Projet de synchronisation d’une bibliothèque musicale entre un serveur Debian, des PC Windows et un téléphone Android pour une écoute hors ligne.
+Utilisez une playlist YouTube non répertoriée pour choisir les morceaux à écouter hors ligne sur Windows et Android. Sur Debian, music-sync prépare les fichiers M4A à partir de vos originaux locaux. Syncthing les distribue via WireGuard.
 
-**Distribution 005.** Le serveur produit les M4A à partir des sources locales autorisées et peut planifier les contrôles. Les retraits sont désactivés à l’installation. La réception réelle sur Windows et Android reste à valider.
+**La playlist fournit la sélection.** Vous devez disposer des fichiers audio et du droit de les utiliser. Le projet ne télécharge aucun morceau depuis YouTube. Une [table CSV](#contrôler-une-playlist-et-ses-sources) associe chaque identifiant à son fichier sans renommer les originaux.
 
-Consulter le [guide de déploiement public](docs/deployment.md) et l’[exemple Compose](compose.example.yaml) pour la mise en service, les sauvegardes et le réseau privé. Ne jamais déposer les paramètres réels, secrets ou données personnelles dans Git.
+## Essayer en une minute
+
+Avec Git et Python 3.11, lancez la démonstration depuis un terminal. Elle fonctionne sans clé, sans compte et sans connexion après le clonage. Sous Windows, remplacez `python` par `py -3.11` si nécessaire. Sous Debian, utilisez `python3`.
+
+```sh
+git clone https://github.com/elpepitochoco/music-sync.git
+cd music-sync
+python -B -m music_sync.simulate
+```
+
+Le premier scénario regroupe trois occurrences en deux titres. Le second bloque quatre pertes sur cinq. Tout se passe en mémoire. Aucun fichier musical n’est créé ou effacé.
+
+## Choisir un mode d’utilisation
+
+| Objectif | Point de départ |
+| --- | --- |
+| Vérifier une playlist et ses correspondances | [Contrôle en lecture seule](#contrôler-une-playlist-et-ses-sources) |
+| Produire les M4A sans réplication | [Installation Python sur Debian](#publier-sur-debian) |
+| Planifier les cycles et synchroniser les appareils | [Guide Docker Compose](docs/deployment.md) et [exemple de configuration](compose.example.yaml) |
+| Contribuer ou vérifier une installation | [Tests automatisés](#reproduire-les-tests) et [recette sur appareils](specs/005-distribution/quickstart.md) |
+
+**Avant la mise en service**, conservez les secrets et les paramètres réels hors du dépôt. Les retraits sont désactivés à l’installation. Une réplication propage aussi les suppressions. Vérifiez la restauration d’une sauvegarde indépendante avant toute activation. Les essais sur appareils Windows et Android restent à réaliser.
 
 ## Publier sur Debian
 
@@ -54,7 +75,7 @@ Voir le [contrat des motifs et limites](specs/004-audio/contracts/audio.md) et l
 
 ## Contrôler une playlist et ses sources
 
-Utiliser Python 3.11 depuis la racine du dépôt. La simulation 002 ci-dessous reste utilisable sans réseau. Le contrôle 003 contacte YouTube et ne télécharge aucun fichier audio. Vérifier les droits sur chaque original avant de l’associer. Toute personne disposant du lien non répertorié peut consulter la sélection.
+Utiliser Python 3.11 depuis la racine du dépôt. La démonstration ci-dessus reste utilisable sans réseau. Le contrôle de la playlist contacte YouTube et ne télécharge aucun fichier audio. Vérifier les droits sur chaque original avant de l’associer. Toute personne disposant du lien non répertorié peut consulter la sélection.
 
 Préparer un environnement privé hors dépôt et hors partage. Conserver des dossiers locaux distincts, sans liens, accessibles uniquement aux personnes autorisées.
 
@@ -96,24 +117,9 @@ Le bilan affiche les décomptes. Une attente indique le rang de la première occ
 
 La commande repart sans historique ni copies déclarées. Une nouvelle exécution peut donc reproposer les mêmes ajouts. La [recette hors ligne](specs/003-sources/quickstart.md) vérifie la reprise avec un état explicitement fourni au moteur.
 
-## Simuler la synchronisation
-
-Depuis la racine du dépôt avec Python 3.11, sans compte, configuration ni initialisation préalable, lancer
-
-```text
-python -B -m music_sync.simulate
-```
-
-Le premier scénario regroupe les trois occurrences A, A, B en deux titres et montre
-comment B passe de l’attente à l’ajout. Le second bloque quatre pertes sur cinq.
-Un accord fictif ciblé puis une relecture concordante à 1 800 secondes produisent
-quatre propositions de retrait. La démonstration ne modifie aucun fichier.
-
-Les scénarios sont fixes et utilisent l’intervalle par défaut. La simulation reste en
-mémoire. Seuls les essais de reprise enregistrent des cycles dans une base de recette
-temporaire distincte de `state.sqlite3`. Voir la [recette 002](specs/002-synchronisation/quickstart.md).
-
 ## Préparer le socle hors ligne
+
+Cette commande de développement est facultative. Pour une bibliothèque, utilisez [l’initialisation de la distribution](#publier-sur-debian).
 
 Depuis la racine du dépôt, utiliser Python 3.11 avec sa bibliothèque standard.
 Définir `MUSIC_SYNC_STATE_DIR` sur le chemin absolu d’un dossier local privé
@@ -142,12 +148,6 @@ fournit cette version de Python en CI. Il reste facultatif en local.
 Suivre la [recette](specs/001-socle/quickstart.md) pour préparer un dossier vierge
 et provoquer un échec dans une copie isolée. Le nom du cas permet de retrouver
 le test sans publier de trace brute ni de valeur privée.
-
-## Fonctionnement prévu
-
-Une playlist YouTube définit la sélection. Toutes les 30 minutes, le serveur vérifie les changements, prépare les fichiers M4A à partir des sources audio autorisées disponibles et distribue les ajouts et retraits par Syncthing via WireGuard. Chaque appareil conserve une copie locale.
-
-Un titre sans source audio associée reste en attente. L’accès à la playlist donne accès à la liste des titres et ne fournit pas les fichiers audio.
 
 ## Documentation
 

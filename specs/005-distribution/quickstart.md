@@ -1,0 +1,25 @@
+# Recette prévue · 005
+
+Ce guide décrit la future validation. Les commandes de distribution restent à implémenter. Employer exclusivement des données fictives et des sons de test autorisés. Garder les preuves détaillées privées. Publier uniquement des bilans anonymisés.
+
+## 1. Contrôles hors ligne
+
+1. Sur Windows et Debian, lancer `python -B tests/run.py` avec les prérequis de 004. Les doubles de transport et d’horloge ne nécessitent ni compte ni accès réseau. Simuler 51 entrées, un doublon, deux homonymes, une source absente puis disponible.
+2. Sur Debian, préparer dans un espace jetable hors dépôt les chemins privés de [l’interface](contracts/distribution.md), un verrou de un octet, deux répertoires vides de même montage et des valeurs témoins. Avec des images locales, vérifier `docker compose -f compose.example.yaml config --quiet`. Ne jamais publier le rendu. Tester chemin absent, droits insuffisants, volumes séparés et fichier étranger. Attendre un refus sûr.
+3. Avec le transport fictif des tests, comparer deux `preview` à froid puis à chaud, inventaires et état avant et après. Simuler un journal en attente. Attendre un refus sans récupération. Exécuter `once` puis `run` avec horloge contrôlée. Tester 1 800 et 120 secondes, un cycle long, un départ concurrent et trois erreurs à délais 30, 60 et 120 secondes. Vérifier la reprise après arrêt et l’absence de témoins privés dans les sorties. **SC-001 et SC-002**.
+
+## 2. Installation et réception sur matériel
+
+1. Sur un environnement de recette privé, fournir les accès autorisés hors Git. Prévisualiser, puis exécuter `once` sans Syncthing. Vérifier un import autorisé, l’inventaire et les droits. Créer ensuite le marqueur vide dans le dossier publié. Démarrer `run`. Garder les retraits désactivés.
+2. Préparer Syncthing hors ligne selon le contrat. Vérifier la liste de fichiers et les droits depuis chaque service. Associer uniquement les appareils de test. Vérifier qu’aucun transfert n’a lieu tunnel coupé, puis activer le tunnel. Contrôler que ni les témoins privés ni les fichiers temporaires ne sont transmis.
+3. Éteindre le PC, publier un morceau, basculer le téléphone entre Wi-Fi et réseau mobile dans les deux sens. Répéter écran éteint. Reconnecter le PC. Vérifier la fin de réception, comparer les empreintes et écouter sur chaque appareil sans réseau, serveur arrêté. Relever également les métadonnées attendues en 004. Documenter séparément tout blocage en arrière-plan. **SC-003**.
+4. Supprimer la copie PC et ajouter un témoin local. Vérifier les deux autres exemplaires. Examiner tous les écarts, sauvegarder le témoin hors partage, puis utiliser le rétablissement des modifications locales sur le PC. Comparer les empreintes. **SC-004**.
+
+## 3. Sauvegarde et retraits sur jeu sacrifiable
+
+1. Arrêter les deux services et interdire les écritures concurrentes. Vérifier l’absence de reprise en attente. Créer le manifeste avec `snapshot` et copier à froid état, bibliothèque et configuration nécessaire sur support indépendant protégé. Conserver séparément originaux et secrets selon leur politique de sauvegarde. Restaurer dans un emplacement isolé sans partage. Une altération témoin doit bloquer `restore --confirm-isolated`. Recommencer depuis la sauvegarde intacte, comparer chaque entrée avant rattachement, vérifier les nouvelles identités puis simuler. Ne réactiver la distribution qu’après revue locale. **SC-006**.
+2. Sur un jeu fictif de 25 titres, vérifier en veille que deux absences ne retirent rien. Documenter import autorisé, simulation, tests de protection et restauration. Sans les quatre preuves, s’arrêter ici. Sur accord humain et jeu jetable uniquement, activer selon le contrat. Vérifier que la première absence après activation ne suffit pas.
+3. Vérifier une occurrence restante, un identifiant indisponible, une erreur intermédiaire, une lecture rapprochée, un changement de playlist, le vide et les seuils de la spécification. Tester refus, confirmation périmée puis accord valable sur cinq pertes sur vingt-cinq. Tester aussi le retrait ordinaire, téléphone connecté et PC hors ligne. À la reconnexion, vérifier les retraits puis le réajout sans doublon. Injecter une coupure avant et après déplacement, puis une substitution. Contrôler que les originaux sont intacts et qu’aucun fichier étranger n’est effacé. **SC-005**.
+4. Désactiver les retraits, arrêter et répéter la restauration sur le jeu interrompu depuis la sauvegarde cohérente. Pour un retour de version, restaurer ensemble ancienne image, état et fichiers correspondants en isolation. Garder la synchronisation coupée en cas d’écart.
+
+Consigner pour chaque critère la date, les versions testées, le nombre de cas et le résultat obtenu ou le motif de blocage. Une simulation réussie ne valide pas les appareils.

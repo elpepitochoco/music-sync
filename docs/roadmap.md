@@ -11,7 +11,7 @@ imposés. L’[audit](audit-v1.md) fournit les cas limites. La
 | [002-synchronisation](../specs/002-synchronisation/spec.md) · F02, F03, F06, F07, F10 | Comparer des relevés fictifs par identifiant, distinguer occurrences et titres, conserver la référence et reprendre après interruption. Simuler deux fois le même plan motivé sans écriture. Tester absences, réajout, homonymes, fichier étranger et blocages de l’audit. Aucune suppression réelle pendant le prototype. |
 | [003-sources](../specs/003-sources/spec.md) · F01, F02, F10 | Fournir à 002 un relevé complet ou un échec explicite. Compter avant dédoublonnage, couvrir 51 entrées, page manquante et accès expiré. Associer séparément des sources autorisées en lecture seule. Montrer attente motivée et reprise ciblée sans bloquer les autres titres. |
 | [004-audio](../specs/004-audio/spec.md) · F02, F04, F05, F07 | Transformer les sources disponibles en M4A AAC vérifiés, préserver le flux compatible, normaliser les métadonnées et les noms Windows. Publier atomiquement, conserver la copie valide en cas d’erreur et éviter une seconde conversion. |
-| 005-distribution · F01, F04, F06, F08, F09 | Documenter déploiement Debian, sauvegarde et restauration, Docker Compose, déclencheur unique sans chevauchement et intervalle de 001. Distribuer uniquement les fichiers publiés via Syncthing et WireGuard. Tester envoi serveur, réception clients, reconnexion, restauration locale, mobilité et écoute hors ligne. |
+| [005-distribution](../specs/005-distribution/spec.md) · F01, F04, F06, F08, F09 | Documenter déploiement Debian, sauvegarde et restauration, Docker Compose, déclencheur unique sans chevauchement et intervalle de 001. Distribuer uniquement les fichiers publiés via Syncthing et WireGuard. Tester envoi serveur, réception clients, reconnexion, restauration locale, mobilité et écoute hors ligne. |
 
 ## Décisions validées pour 002
 
@@ -29,6 +29,10 @@ lecture seule. Les originaux conservent leurs noms.
 ## Décisions validées pour 004
 
 Le 2026-12-29, le propriétaire a retenu le volume d’origine, le titre local puis le titre nettoyé de la playlist puis un libellé neutre, et le remplacement explicite d’une copie valide. Une nouvelle source seule ne déclenche aucun écrasement.
+
+## Périmètre public de 005
+
+Fournir un exemple réutilisable et une recette sur données fictives. Conserver les paramètres d’exploitation, la topologie réelle et les preuves détaillées hors du dépôt public. Garder les secrets hors de tout dépôt. La préparation de la distribution ne déclenche aucun déploiement.
 
 ## Décisions à faire valider
 

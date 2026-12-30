@@ -1,4 +1,22 @@
+# Outils locaux
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
 # Configuration locale et secrets
+.git-credential*
+.git-creditential*
+/private/
+api_key
+playlist_id
+*.p12
+*.pfx
+*.kdbx
+*.conf
+*.retired
+.stfolder/
+.stversions/
 .env
 .env.*
 !.env.example
@@ -18,6 +36,17 @@ mapping.csv
 /inbox/
 /logs/
 /syncthing/
+/maintenance/
+/compose.local.yaml
+/compose.override.yaml
+/compose.override.yml
+/compose.local.yml
+/compose.yaml
+/compose.yml
+/docker-compose.override.yml
+/docker-compose.override.yaml
+/manifest.json
+/wireguard/
 *.sqlite*
 *.db
 *.log

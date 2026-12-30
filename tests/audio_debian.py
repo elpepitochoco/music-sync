@@ -18,6 +18,7 @@ class Tools(unittest.TestCase):
 
 
 from music_sync import audio, publication
+from distribution_fixtures import Installation
 from test_publication import Library
 from test_playlist import Transport, page
 
@@ -110,3 +111,27 @@ class RealAudio(Library):
         self.assertNotIn("artist", result["format"]["tags"])
         for marker in ("fixture-title-004", "fixture-artist-004"):
             self.assertNotIn(marker, str(result) + path.name)
+
+
+
+class Distribution(Installation):
+    def test_share_rights(self):
+        self.assertEqual(self.command("init"), 0)
+        (self.library / ".stfolder").mkdir()
+        self.library.chmod(0o777)
+        self.assertEqual(self.command("check-share"), 2)
+        self.library.chmod(0o700)
+        self.assertEqual(self.command("check-share"), 0)
+
+    def test_debian_cycle(self):
+        signal(self.root / "a.wav", "-c:a", "pcm_s16le")
+        self.assertEqual(self.command("preview", "--initial"), 0)
+        self.assertEqual(self.command("init"), 0)
+        self.assertEqual(self.command("once"), 0)
+        path, = self.library.glob("*.m4a")
+        original = path.stat()
+        (self.library / ".stfolder").mkdir()
+        self.assertEqual(self.command("check-share"), 0)
+        self.assertEqual(self.command("once"), 0)
+        self.assertEqual(path.stat().st_ino, original.st_ino)
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)

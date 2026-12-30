@@ -1,6 +1,6 @@
-# Architecture technique proposée · V1
+# Architecture technique · V1
 
-Ce document décrit la cible d’implémentation. Les [règles de retrait de 002](../specs/002-synchronisation/spec.md) sont validées pour la simulation. Les [choix de 003](../specs/003-sources/spec.md) fixent l’accès à la playlist et aux originaux.
+Le [guide de distribution 005](deployment.md) décrit le lancement, la récupération et les limites de validation. Les [règles de retrait de 002](../specs/002-synchronisation/spec.md) commandent les retraits après activation explicite. Les [choix de 003](../specs/003-sources/spec.md) fixent l’accès à la playlist et aux originaux.
 
 ## Décision de conception
 

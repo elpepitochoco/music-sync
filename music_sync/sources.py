@@ -178,14 +178,15 @@ class Selection:
     titles: dict[str, list[str]]
 
 
-def parameters(env):
+def parameters(env, *, offline=False):
     directory, seconds = settings(env)
     interval = int(seconds)
     root = Path(env.get("MUSIC_SYNC_SOURCE_DIR", ""))
     table = Path(env.get("MUSIC_SYNC_MAPPING_FILE", ""))
     playlist_id = env.get("MUSIC_SYNC_PLAYLIST_ID", "")
     api_key = env.get("MUSIC_SYNC_API_KEY", "")
-    playlist.key(playlist_id, "p")
+    if not offline:
+        playlist.key(playlist_id, "p")
     for path in (directory, root, table):
         if (not path.is_absolute() or path.drive.startswith("\\\\")
                 or ".." in path.parts or "\x00" in str(path)
@@ -193,8 +194,9 @@ def parameters(env):
                                             or PureWindowsPath(p).is_reserved()
                                             for p in path.parts[1:]))):
             raise ValueError("configuration")
-    if (not api_key or not api_key.isascii() or not api_key.isprintable()
-            or not api_key.strip() or table.is_relative_to(root)
+    if not offline and (not api_key.isascii() or not api_key.isprintable() or not api_key.strip()):
+        raise ValueError("configuration")
+    if (table.is_relative_to(root)
             or table.is_relative_to(directory) or directory.is_relative_to(root)
             or root.is_relative_to(directory)):
         raise ValueError("configuration")
@@ -202,7 +204,7 @@ def parameters(env):
     return Parameters(directory, root, table, playlist_id, api_key, interval)
 
 
-def select(params, cycle_id, at, tracking, copies, transport):
+def select(params, cycle_id, at, tracking, copies, transport, approval=None):
     """Le propriétaire du verrou le conserve jusqu’à la fin du cycle."""
     reading = playlist.read(params.playlist_id, params.api_key, cycle_id, at, transport)
     positions = {}
@@ -213,7 +215,7 @@ def select(params, cycle_id, at, tracking, copies, transport):
             titles.setdefault(entry.video_id, []).append(entry.title)
     paths, issues = resolve(params.root, params.table, positions) if positions else ({}, {})
     report, proposed = sync.evaluate(tracking, reading, sync.Inventory(set(paths), copies),
-                                     params.interval)
+                                     params.interval, approval)
     return Selection(reading, report, proposed, positions, paths, issues, titles)
 
 

@@ -31,6 +31,14 @@ Compléter le cycle existant par une planification unique, une prévisualisation
 
 Aucune dérogation proposée. Ces contrôles portent sur la conception. Les preuves d’exécution restent à produire.
 
+### Coût des choix de distribution
+
+| Besoin | Solution examinée | Choix et entretien |
+| --- | --- | --- |
+| Reproduire les deux services Debian | Installation native et unités système séparées | Compose regroupe versions, droits et montages dans un exemple testable. À chaque mise à jour, figer les images par empreinte, contrôler la configuration et répéter la restauration. |
+| Rattraper les écarts après déconnexion | Copie ponctuelle par script | Syncthing fournit la réception différée et le rétablissement local de F09. Maintenir les versions compatibles, contrôler les permissions et refaire la recette des deux clients à chaque changement. |
+| Garder une liaison privée en mobilité | Exposition directe du service de synchronisation | WireGuard répond à F08. Réutiliser le tunnel de l’hôte évite la gestion d’un troisième service et de ses clés dans Compose. L’exploitant maintient les pairs et vérifie le filtrage après mise à jour. |
+
 ## Organisation
 
 - Phase 0 — [Recherche et choix](research.md). Contraintes des montages, du verrou et du registre.
@@ -43,8 +51,10 @@ Aucune dérogation proposée. Ces contrôles portent sur la conception. Les preu
 | `music_sync/audio.py`, `music_sync/sources.py`, `music_sync/sync.py` | Partager la sélection, la décision et la publication. Conserver l’autorité de 002 sur les seuils et confirmations. |
 | `music_sync/publication.py` | Ouverture en lecture seule, migration, intentions et récupération dans le registre. |
 | `music_sync/maintenance.py` | Inventaire à froid et rattachement après restauration contrôlée. |
-| `tests/test_distribution.py`, `tests/test_deployment.py`, `tests/test_removals.py`, `tests/test_maintenance.py` | Tests isolés et régressions des commandes historiques. |
-| `Dockerfile`, `.dockerignore`, `compose.example.yaml`, `docs/deployment.md`, `README.md` | Exemple public minimal et procédures génériques. |
+| `tests/distribution_fixtures.py`, `tests/test_distribution.py`, `tests/test_deployment.py`, `tests/test_removals.py`, `tests/test_maintenance.py` | Tests isolés et régressions des commandes historiques, avec adaptation des préparations de `tests/test_audio.py`, `tests/audio_debian.py` et `tests/test_publication.py`. |
+| `.gitignore`, `Dockerfile`, `.dockerignore`, `compose.example.yaml`, `docs/deployment.md`, `README.md` | Exemple public minimal et procédures génériques. |
+
+La suite passe par `tests/run.py` et `.github/workflows/ci.yml`. Reporter les limites de recette dans `docs/architecture.md` et `docs/roadmap.md`. Les nouvelles commandes restent dans les modules prévus. La branche de décision de `music_sync/sync.py` est réutilisée sans modification des seuils.
 
 ## Complexité et limites
 

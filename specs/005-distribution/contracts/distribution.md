@@ -1,6 +1,6 @@
 # Contrat proposé · Exploitation de 005
 
-Interfaces à construire. Les commandes de 001 à 004 restent utilisables. Aucune commande historique ne doit pouvoir contourner le verrou, la reprise ou les confirmations.
+Interfaces locales de la distribution. Les commandes de 001 à 004 restent utilisables. Aucune commande historique ne doit pouvoir contourner le verrou, la reprise ou les confirmations.
 
 ## Commandes locales
 

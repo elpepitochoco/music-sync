@@ -1,0 +1,82 @@
+name: music-sync
+services:
+  worker:
+    build: .
+    image: music-sync-worker:005
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+    environment:
+      MUSIC_SYNC_INTERVAL_SECONDS: ${MUSIC_SYNC_INTERVAL_SECONDS:-1800}
+      MUSIC_SYNC_SECRET_DIR: /run/secrets
+      MUSIC_SYNC_STATE_DIR: /state
+      MUSIC_SYNC_SOURCE_DIR: /sources
+      MUSIC_SYNC_MAPPING_FILE: /mapping.csv
+      MUSIC_SYNC_LIBRARY_DIR: /media/published
+      MUSIC_SYNC_STAGING_DIR: /media/staging
+    secrets: [api_key, playlist_id]
+    volumes:
+      - type: bind
+        source: ${PRIVATE_ROOT:?required}/state
+        target: /state
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${PRIVATE_ROOT:?required}/media
+        target: /media
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${PRIVATE_ROOT:?required}/sources
+        target: /sources
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${PRIVATE_ROOT:?required}/mapping.csv
+        target: /mapping.csv
+        read_only: true
+        bind: {create_host_path: false}
+    healthcheck:
+      test: ["CMD", "python", "-B", "-m", "music_sync.distribution", "check-share"]
+      interval: 5m
+      start_interval: 10s
+      start_period: 30m
+      timeout: 5m
+
+  syncthing:
+    profiles: [share]
+    image: syncthing/syncthing@sha256:49a99e4b6c1304ecd7b726a0fc04c6481a51aa47b5b1cecfb7b595f2ef4f9078
+    depends_on:
+      worker:
+        condition: service_healthy
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+    network_mode: host
+    environment:
+      STGUIADDRESS: 127.0.0.1:8384
+      STHOMEDIR: /config
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        test -s /config/config.xml && test -s /config/cert.pem && test -s /config/key.pem || exit 2
+        exec /bin/syncthing serve --no-browser --no-restart --no-upgrade
+    logging: {driver: none}
+    volumes:
+      - type: bind
+        source: ${PRIVATE_ROOT:?required}/media/published
+        target: /published
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${PRIVATE_ROOT:?required}/syncthing
+        target: /config
+        bind: {create_host_path: false}
+
+secrets:
+  api_key:
+    file: ${PRIVATE_ROOT:?required}/secrets/api_key
+  playlist_id:
+    file: ${PRIVATE_ROOT:?required}/secrets/playlist_id

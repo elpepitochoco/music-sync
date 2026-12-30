@@ -1,6 +1,6 @@
 """Registre privé de la bibliothèque, sous le verrou commun des sources."""
 from contextlib import closing, contextmanager
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 import hashlib
 import json
 import os
@@ -10,7 +10,7 @@ import sqlite3
 import stat
 from uuid import uuid4
 
-from . import sources, sync
+from . import playlist, sources, sync
 from .config import is_link
 from .state import valid_journal
 
@@ -73,13 +73,36 @@ class Copy:
             raise RegistryError
 
 
+@dataclass(frozen=True)
+class Policy:
+    enabled: bool = False
+    share_initialized: bool = False
+
+    def __post_init__(self):
+        if type(self.enabled) is not bool or type(self.share_initialized) is not bool:
+            raise RegistryError
+
+
+@dataclass(frozen=True)
+class Removal:
+    video_id: str
+    cycle_id: str
+    alias: str
+    revision: int
+    file_id: str
+    digest: str
+    recovering: bool = False
+
+
 class Registry:
-    def __init__(self, db, library, stage):
+    def __init__(self, db, library, stage, *, restoring=False):
         self.db = db
         self.library = library
         self.stage = stage
         self.copies = {}
         self.pending = None
+        self.policy = None
+        self.removals = {}
         self.tracking = None
         folders = None
         for name, value, check in db.execute("SELECT * FROM records"):
@@ -96,16 +119,155 @@ class Registry:
                     record["challenge"]["losses"] = set(record["challenge"]["losses"])
                     record["challenge"] = sync.Approval(**record["challenge"])
                 self.tracking = sync.Tracking(**record)
+            elif name == "policy":
+                self.policy = Policy(**record)
+            elif name == "removals":
+                self.removals = {k: Removal(**item) for k, item in record.items()}
             elif name == "pending":
                 self.pending = record
             elif re.fullmatch(r"v-(?:[0-9a-f]{2})+", name):
                 self.copies[name] = Copy(**record)
             else:
                 raise RegistryError
-        if (folders != [identity(library.stat()), identity(stage.stat())]
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        if (version == 1) != (self.policy is None):
+            raise RegistryError
+        for k, item in self.removals.items():
+            copy = self.copies[k]
+            if (version != 2 or not sync.valid_key(item.cycle_id)
+                    or type(item.recovering) is not bool or not copy.revision
+                    or type(item.revision) is not int
+                    or item != Removal(k, item.cycle_id, copy.alias, copy.revision,
+                                       copy.file_id, copy.digest, item.recovering)):
+                raise RegistryError
+        self.policy = self.policy or Policy()
+        if ((not restoring and folders != [identity(library.stat()), identity(stage.stat())])
                 or self.tracking is None or (self.copies and not self.tracking.playlist_id)
                 or len({c.alias for c in self.copies.values()}) != len(self.copies)):
             raise RegistryError
+
+    def check(self, *, opening=False):
+        if self.pending or (opening and self.removals):
+            raise RegistryError
+        expected = set()
+        for video, copy in self.copies.items():
+            if copy.revision and video not in self.removals:
+                if self.status(copy) != "managed":
+                    raise RegistryError
+                expected.add(copy.filename)
+        marker = self.library / ".stfolder"
+        if opening or self.policy.share_initialized:
+            info = self.library.stat()
+            if os.name == "posix" and (info.st_uid != os.geteuid() or info.st_mode & 0o022):
+                raise RegistryError
+        if opening or self.policy.share_initialized or os.path.lexists(marker):
+            sources.checked_path(marker, directory=True)
+            if any(marker.iterdir()):
+                raise RegistryError
+            expected.add(marker.name)
+        if {p.name for p in self.library.iterdir()} != expected:
+            raise RegistryError
+        self.check_stage()
+        return {k: "managed" for k, c in self.copies.items() if c.revision}
+
+    def set_enabled(self, enabled, params):
+        if enabled:
+            self.check()
+            if self.tracking.playlist_id != playlist.key(params.playlist_id, "p"):
+                raise RegistryError
+        if enabled == self.policy.enabled:
+            return
+        tracking = replace(self.tracking, absences={}, proposed=set(), challenge=None,
+                           reference=self.tracking.reference |
+                           {k for k, c in self.copies.items() if c.revision})
+        policy = replace(self.policy, enabled=enabled)
+        with self.db:
+            save(self.db, "tracking", tracking)
+            save(self.db, "policy", policy)
+        self.policy, self.tracking = policy, tracking
+
+    def isolated(self, video):
+        return self.stage / (self.copies[video].alias + ".retired")
+
+    def verify_isolated(self, video):
+        copy = self.copies[video]
+        path = self.isolated(video)
+        if (identity(sources.checked_path(path)) != copy.file_id
+                or digest(path) != copy.digest or self.status(copy) is not None):
+            raise RegistryError
+        return path
+
+    def check_stage(self):
+        names = {self.isolated(k).name for k in self.removals}
+        if {p.name for p in self.stage.iterdir()} != names:
+            raise RegistryError
+        for video, item in self.removals.items():
+            if not item.recovering:
+                raise RegistryError
+            self.verify_isolated(video)
+
+    def settle(self, tracking, completed, retained):
+        for video in completed | retained:
+            del self.removals[video]
+        with self.db:
+            for video in completed:
+                self.db.execute("DELETE FROM records WHERE name=?", (video,))
+                del self.copies[video]
+            save(self.db, "removals", {k: asdict(v) for k, v in self.removals.items()})
+            save(self.db, "tracking", tracking)
+        self.tracking = tracking
+
+    def resume_removals(self):
+        """Reconcile the complete batch before changing the effective reference."""
+        if not self.removals:
+            return
+        completed, retained, reset = set(), set(), set()
+        for video, item in self.removals.items():
+            status = self.status(self.copies[video])
+            if os.path.lexists(self.isolated(video)):
+                self.verify_isolated(video)
+                if not item.recovering:
+                    self.removals[video] = replace(item, recovering=True)
+                    reset.add(video)
+            elif status == "managed":
+                retained.add(video)
+            elif status is None and not item.recovering:
+                completed.add(video)
+            else:
+                raise RegistryError
+        if reset or completed or retained:
+            state = replace(self.tracking, reference=self.tracking.reference | reset | retained,
+                            absences={}, proposed=set(), challenge=None)
+            self.settle(state, completed, retained)
+
+    def apply(self, batch, tracking):
+        losses = {k for k, action in batch.report.decisions.items()
+                  if action == "propose_removal"} if self.policy.enabled else set()
+        returning = self.removals.keys() & batch.positions.keys()
+        if not losses and not returning:
+            self.save_tracking(tracking)
+            return
+        self.check()
+        for video in returning:
+            path = self.verify_isolated(video)
+            path.rename(self.library / self.copies[video].filename)
+        for video in losses:
+            copy = self.copies[video]
+            self.removals[video] = Removal(video, batch.reading.cycle_id, copy.alias,
+                                           copy.revision, copy.file_id, copy.digest)
+        # Commit authorisation and every identity before the first visible removal.
+        self.settle(tracking, set(), returning)
+        for video in sorted(losses):
+            copy = self.copies[video]
+            path = self.isolated(video)
+            if not os.path.lexists(path):
+                if self.status(copy) != "managed":
+                    raise RegistryError
+                (self.library / copy.filename).rename(path)
+            self.verify_isolated(video).unlink()
+        if losses:
+            self.settle(tracking, losses, set())
+            print(f"removed={len(losses)}")
 
     def save_tracking(self, tracking):
         with self.db:
@@ -125,7 +287,7 @@ class Registry:
 
     def inventory(self):
         return {key: status for key, copy in self.copies.items()
-                if (status := self.status(copy))}
+                if (status := "managed" if key in self.removals else self.status(copy))}
 
 
     def clear_pending(self):
@@ -177,8 +339,8 @@ class Registry:
                                         pending["file_id"], pending["digest"], pending["inputs"]))
             else:
                 self.clear_pending()
-        if any(self.stage.iterdir()):
-            raise RegistryError
+        self.resume_removals()
+        self.check_stage()
 
     def publish(self, video, title, inputs, produce, replacement=None):
         if self.pending is not None:
@@ -253,7 +415,8 @@ def save(db, name, record):
 
 
 @contextmanager
-def registry(env, params):
+def registry(env, params, mode="normal"):
+    readonly = mode in ("preview", "snapshot")
     library = Path(env.get("MUSIC_SYNC_LIBRARY_DIR", ""))
     stage = Path(env.get("MUSIC_SYNC_STAGING_DIR", ""))
     for folder in (library, stage):
@@ -270,6 +433,8 @@ def registry(env, params):
     path = params.directory / "audio.sqlite3"
     try:
         fresh = not os.path.lexists(path)
+        if fresh != (mode in ("init", "initial")):
+            raise RegistryError
         if not fresh:
             info = sources.checked_path(path)
             with path.open("rb") as stream:
@@ -279,34 +444,55 @@ def registry(env, params):
         for suffix in ("-journal", "-wal", "-shm"):
             extra = path.with_name(path.name + suffix)
             if os.path.lexists(extra):
-                if (fresh or suffix != "-journal"
+                if (fresh or readonly or mode in ("restore", "inspect") or suffix != "-journal"
                         or not valid_journal(extra, header, info.st_size)):
                     raise RegistryError
         if fresh:
             if any(library.iterdir()) or any(stage.iterdir()):
                 raise RegistryError
-            path.touch(mode=0o600, exist_ok=False)
+            if mode != "initial":
+                path.touch(mode=0o600, exist_ok=False)
     except (ValueError, OSError):
         raise RegistryError from None
 
-    with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, timeout=0)) as db:
+    uri = path.as_uri() + ("?mode=ro&immutable=1" if readonly else "?mode=rw")
+    with closing(sqlite3.connect(":memory:" if mode == "initial" else uri,
+                                 uri=True, timeout=0)) as db:
         db.execute("PRAGMA trusted_schema=OFF")
         if fresh:
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 db.execute("PRAGMA application_id=0x4D534155")
-                db.execute("PRAGMA user_version=1")
+                db.execute("PRAGMA user_version=2")
                 db.execute(SCHEMA)
+                save(db, "policy", Policy())
                 save(db, "folders", [identity(library.stat()), identity(stage.stat())])
                 save(db, "tracking", sync.Tracking())
-        if (db.execute("PRAGMA user_version").fetchone() != (1,)
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        if (version not in (1, 2)
                 or db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]
                 or db.execute("SELECT sql FROM sqlite_schema WHERE sql IS NOT NULL").fetchall()
                 != [(SCHEMA,)]):
             raise RegistryError
         try:
-            store = Registry(db, library, stage)
-            store.recover()
+            store = Registry(db, library, stage, restoring=mode == "restore")
+            if mode == "normal":
+                if version == 1:
+                    with db:
+                        db.execute("BEGIN IMMEDIATE")
+                        save(db, "policy", store.policy)
+                        db.execute("PRAGMA user_version=2")
+                store.recover()
+            elif mode == "disable":
+                if version != 2:
+                    raise RegistryError
+            elif mode == "restore":
+                if version != 2 or store.pending or store.removals or any(stage.iterdir()):
+                    raise RegistryError
+            else:
+                if mode in ("inspect", "snapshot") and version != 2:
+                    raise RegistryError
+                store.check(opening=mode == "inspect")
         except (ValueError, KeyError, TypeError, AttributeError):
             raise RegistryError from None
         yield store

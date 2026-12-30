@@ -1,5 +1,6 @@
 """Préparation audio locale et publication explicite."""
 from collections import Counter
+from dataclasses import replace
 import hashlib
 import json
 import math
@@ -205,13 +206,50 @@ def prepare(store, params, batch, video, replacement):
         return "failed", "storage"
 
 
-def process(store, params, transport, replacement):
-    copies = store.inventory()
-    batch = sources.select(params, uuid4().hex, int(time.time()), store.tracking, copies, transport)
-    store.save_tracking(batch.tracking)
-    if batch.report.reason != "ok":
-        print(f"reason={batch.report.reason}")
-        return 1
+def process(store, params, transport, replacement=None, *, preview=False, approval=None,
+            strict=False):
+    strict = strict or store.policy.share_initialized or store.policy.enabled
+    if replacement and store.removals:
+        raise publication.RegistryError
+    copies = store.check() if strict else store.inventory()
+    prior = store.tracking
+    if not preview:
+        # A stopped read must break the streak without advancing the reference.
+        store.save_tracking(replace(prior, absences={}, challenge=None))
+    batch = sources.select(params, uuid4().hex, int(time.time()), prior, copies,
+                           transport, approval)
+    reason = batch.report.reason
+    if preview:
+        print(f"reason={reason} losses={len(batch.report.losses)}")
+        for action, count in sorted(Counter(batch.report.decisions.values()).items()):
+            print(f"{action}={count}")
+        for issue, count in sorted(Counter(batch.issues.values()).items()):
+            print(f"reason={issue} waiting={count}")
+        return int(reason != "ok"), reason
+    tracking = batch.tracking
+    if replacement and reason == "ok":
+        tracking = replace(prior, challenge=None, absences={
+            k: v for k, v in prior.absences.items() if k not in batch.positions})
+    elif reason == "ok" and not store.policy.enabled:
+        tracking = replace(tracking, reference=tracking.reference | set(copies), proposed=set())
+    if approval and reason == "ok":
+        print("reason=stale")
+        return 1, "stale"
+    if reason not in ("ok", "approved"):
+        store.save_tracking(tracking)
+        print(f"reason={reason} losses={len(batch.report.losses)}")
+        return 1, reason
+    if replacement:
+        store.save_tracking(tracking)
+    else:
+        store.apply(batch, tracking)
+    code = produce_selected(store, params, batch, copies, replacement)
+    if strict:
+        store.check()
+    return code, "temporary" if code else "ok"
+
+
+def produce_selected(store, params, batch, copies, replacement):
     positions = batch.positions
     if replacement:
         alias, revision = replacement
@@ -258,7 +296,7 @@ def main(env, args, transport=playlist.request):
             print("tool_missing")
             return 2
         with sources.exclusive(params.directory), publication.registry(env, params) as store:
-            return process(store, params, transport, replacement)
+            return process(store, params, transport, replacement)[0]
     except KeyboardInterrupt:
         print("interrupted")
         return 130

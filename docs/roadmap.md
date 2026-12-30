@@ -32,7 +32,7 @@ Le 2026-12-29, le propriétaire a retenu le volume d’origine, le titre local p
 
 ## Périmètre public de 005
 
-Fournir un exemple réutilisable et une recette sur données fictives. Conserver les paramètres d’exploitation, la topologie réelle et les preuves détaillées hors du dépôt public. Garder les secrets hors de tout dépôt. La préparation de la distribution ne déclenche aucun déploiement.
+Fournir un exemple réutilisable et une recette sur données fictives. Conserver les paramètres d’exploitation, la topologie réelle et les preuves détaillées hors du dépôt public. Garder les secrets hors de tout dépôt. Le [guide de distribution](deployment.md) accompagne le code et l’exemple Compose. Le [bilan de recette](../specs/005-distribution/quickstart.md) distingue les contrôles automatisés des validations sur appareils.
 
 ## Décisions à faire valider
 

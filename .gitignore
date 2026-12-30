@@ -18,6 +18,11 @@ mapping.csv
 /inbox/
 /logs/
 /syncthing/
+/maintenance/
+/compose.local.yaml
+/compose.override.yaml
+/manifest.json
+/wireguard/
 *.sqlite*
 *.db
 *.log

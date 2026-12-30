@@ -8,6 +8,8 @@ from music_sync.playlist import key
 
 
 class Library(unittest.TestCase):
+    initialize = True
+
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -26,12 +28,17 @@ class Library(unittest.TestCase):
                         MUSIC_SYNC_STAGING_DIR=str(self.stage),
                         MUSIC_SYNC_API_KEY="private-key", MUSIC_SYNC_PLAYLIST_ID="P_1")
         self.video = key("clip_A")
+        if self.initialize:
+            with publication.registry(self.env, sources.parameters(self.env), mode="init"):
+                pass
 
     def registry(self):
         return publication.registry(self.env, sources.parameters(self.env))
 
 
 class Safety(Library):
+    initialize = False
+
     def test_directories(self):
         for path in (self.root, self.state, self.stage, self.root.parent):
             self.env["MUSIC_SYNC_LIBRARY_DIR"] = str(path)
@@ -49,7 +56,8 @@ class Safety(Library):
     def test_unknown_library_and_state(self):
         foreign = self.library / "file"
         foreign.touch()
-        with self.assertRaises(publication.RegistryError), self.registry():
+        with self.assertRaises(publication.RegistryError), publication.registry(
+                self.env, sources.parameters(self.env), mode="init"):
             self.fail()
         self.assertEqual(foreign.read_bytes(), b"")
         foreign.unlink()
